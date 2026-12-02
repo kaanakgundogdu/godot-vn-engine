@@ -32,5 +32,7 @@ func run(ctx: VNEngineAssetLintContext) -> void:
 		var disk_ids: Array[String] = ctx.resolver.list_all(kind)
 		var ref_set: Dictionary = referenced.get(kind, {})
 		for id in disk_ids:
+			if kind == "character":
+				id = VNEngineFaceFrames.base_stem(id)
 			if not ref_set.has(id):
 				ctx.warn("`%s` (%s) exists on disk but no scenario line references it" % [id, kind])

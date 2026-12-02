@@ -31,6 +31,18 @@ extends Resource
 ## on the left) while they speak. It needs a "side" entry in the asset map.
 @export var side_image: bool = true
 
+@export_group("Face animation")
+## How mouth and blink frames are drawn. "layer" puts them on top of the
+## sprite (transparent images with only the mouth or eyes). "full" swaps the
+## whole sprite for the frame, and the character does not blink while talking.
+@export_enum("layer", "full") var face_frames: String = "layer"
+## If true, the mouth frames move while this character speaks.
+@export var lip_sync: bool = true
+## If true, this character blinks from time to time.
+@export var blink: bool = true
+## Shortest and longest time between blinks, in seconds.
+@export var blink_interval: Vector2 = Vector2(2.0, 6.0)
+
 @export_group("Text blips")
 ## "auto" blips for normal characters and stays silent for narrators. "on"
 ## always blips, "off" never does.

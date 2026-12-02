@@ -2,6 +2,7 @@ class_name VNEngineCharacterSprite
 extends Control
 
 @onready var sprite: TextureRect = $Sprite
+@onready var face: VNEngineFaceAnimator = VNEngineFaceAnimator.new(sprite)
 
 var _fade_tween: Tween
 var _move_tween: Tween
@@ -10,6 +11,11 @@ var _tint_tween: Tween
 
 func _ready() -> void:
 	modulate.a = 0.0
+	add_child(face)
+
+
+func configure_face(member: VNEngineCastMember) -> void:
+	face.configure(member)
 
 
 func set_expression(image_path: String) -> void:
@@ -17,6 +23,7 @@ func set_expression(image_path: String) -> void:
 		return
 	if ResourceLoader.exists(image_path):
 		sprite.texture = load(image_path) as Texture2D
+		face.set_base(image_path)
 	else:
 		VNEngineLog.warn("CharacterSprite", "Image not found: %s" % image_path)
 

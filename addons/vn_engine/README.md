@@ -121,6 +121,11 @@ files go in a folder per language (`voices/en/`, `voices/ja/`). The
 Japanese files of the sample game were made with Google Translate and are not
 reviewed by a native speaker.
 
+Characters can move their mouth while they talk and blink. Put frame
+images next to a sprite with `_mouth1`, `_mouth2` or `_blink1`, `_blink2`
+at the end of its name (`mei_casual_base_normal_mid_mouth1.png`), and the
+engine finds them by itself. A sprite without frames stays still.
+
 See [Config files](#config-files) for what each file does.
 
 

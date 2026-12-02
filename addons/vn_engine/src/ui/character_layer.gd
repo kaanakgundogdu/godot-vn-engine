@@ -64,6 +64,7 @@ func show_character(id: String, outfit: String, pose: String, expression: String
 	var sprite := sprite_scene.instantiate() as VNEngineCharacterSprite
 	add_child(sprite)
 	active_sprites[key] = sprite
+	sprite.configure_face(entry)
 
 	var path := runner.ctx.assets.resolve_character(key, out, ps, expr, sh)
 	sprite.set_expression(path)
@@ -78,6 +79,11 @@ func show_character(id: String, outfit: String, pose: String, expression: String
 	sprite.anchor_right = ratio
 
 	sprite.enter(transition)
+
+
+func face_of(id: String) -> VNEngineFaceAnimator:
+	var sprite: VNEngineCharacterSprite = active_sprites.get(id.to_lower())
+	return sprite.face if sprite != null else null
 
 
 func hide_character(id: String, transition: String) -> void:

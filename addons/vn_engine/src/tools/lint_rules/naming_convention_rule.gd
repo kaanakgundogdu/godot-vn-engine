@@ -33,6 +33,8 @@ func run(ctx: VNEngineAssetLintContext) -> void:
 				continue
 
 			var stem: String = basename.get_basename()
+			if entry.kind == "character":
+				stem = VNEngineFaceFrames.base_stem(stem)
 			var matches: bool = rx.search(stem) != null
 			if not matches and entry.kind == "sfx":
 				matches = ctx.rx_ambient.search(stem) != null

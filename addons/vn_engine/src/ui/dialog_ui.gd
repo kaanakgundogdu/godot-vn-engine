@@ -16,6 +16,7 @@ const SIDE_IMAGE_LEFT: float = 24.0
 const SPEECH_POLL: float = 0.25
 const TEXT_GLITCH: Shader = preload("res://addons/vn_engine/src/ui/text_fx/text_glitch.gdshader")
 const GLITCH_GHOST: Color = Color(1.0, 0.2, 0.35, 0.613)
+const MOUTH_HOLD: float = 0.15
 const BLIP_SKIPPED: String = " \t\n.,;:!?'\"-()[]{}…—–“”‘’、。！？「」『』"
 
 @export var runner: VNEngineStoryRunner
@@ -70,6 +71,12 @@ var _blip_every: int = 2
 var _blip_pitch: float = 1.0
 var _blip_sound: AudioStream
 
+var side_face: VNEngineFaceAnimator
+var _mouths: Array[VNEngineFaceAnimator] = []
+var _mouth_pos: int = 0
+var _mouth_hold: float = 0.0
+var _mouth_voiced: bool = false
+
 var _name_plate_style: StyleBoxFlat
 
 var _active_label: RichTextLabel
@@ -103,6 +110,8 @@ func _ready() -> void:
 	nvl_page.dialog = self
 	blip_player = VNEngineBlipPlayer.new()
 	add_child(blip_player)
+	side_face = VNEngineFaceAnimator.new(side_image)
+	add_child(side_face)
 	_text_margin_left = text_margin.get_theme_constant("margin_left")
 
 	if runner:
@@ -221,6 +230,7 @@ func _on_dialog_started(node: VNEngineStoryNode) -> void:
 
 	_total_chars = _active_label.get_parsed_text().length()
 	_setup_blips(node.speaker_id)
+	_setup_mouths(node.speaker_id)
 	if not _nvl_on:
 		_start_pages(text)
 	_speak_line(node)
@@ -233,6 +243,7 @@ func _reset_reveal() -> void:
 	_cancel_voice_wait()
 	_kill_text_tween()
 	_blip_on = false
+	_close_mouths()
 	_events = []
 	_event_index = 0
 	_speed_mult = 1.0
@@ -312,7 +323,12 @@ func _build_chain() -> void:
 	_text_tween.tween_callback(_finish_line)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_feed_blips()
+	_feed_mouths(delta)
+
+
+func _feed_blips() -> void:
 	if not _blip_on or not _typing:
 		return
 	var shown: int = _active_label.visible_characters
@@ -352,6 +368,65 @@ func _setup_blips(speaker_id: String) -> void:
 	_blip_pitch = entry.blip_pitch
 	_blip_every = manifest.blip_every if manifest != null else 2
 	_blip_sound = entry.blip_sound if entry.blip_sound != null else (manifest.blip_sound if manifest != null else null)
+
+
+func _setup_mouths(speaker_id: String) -> void:
+	_close_mouths()
+	if speaker_id == "" or runner == null or runner.ctx == null or runner.ctx.characters == null:
+		return
+	var face: VNEngineFaceAnimator = runner.ctx.characters.face_of(speaker_id)
+	if face != null and face.has_frames():
+		_mouths.append(face)
+	if side_image.visible and side_face.has_frames():
+		_mouths.append(side_face)
+
+
+func _close_mouths() -> void:
+	for face: VNEngineFaceAnimator in _mouths:
+		if is_instance_valid(face):
+			face.talk(false)
+	_mouths.clear()
+	_mouth_pos = 0
+	_mouth_hold = 0.0
+	_mouth_voiced = false
+
+
+func _feed_mouths(delta: float) -> void:
+	if _mouths.is_empty():
+		return
+	if runner.is_skip:
+		_set_mouths(false)
+		return
+	if _voice_playing():
+		_mouth_voiced = true
+		var level: float = runner.ctx.audio.channel_level("voice")
+		for face: VNEngineFaceAnimator in _mouths:
+			if is_instance_valid(face):
+				face.set_level(level)
+		return
+	if _mouth_voiced or not _typing or _at_click:
+		_set_mouths(false)
+		return
+	var shown: int = _active_label.visible_characters
+	shown = _total_chars if shown < 0 else mini(shown + _page_start, _total_chars)
+	if shown < _mouth_pos:
+		_mouth_pos = shown
+	if shown > _mouth_pos:
+		var letter: String = _blip_text[shown - 1]
+		_mouth_pos = shown
+		if BLIP_SKIPPED.contains(letter):
+			if letter.strip_edges() != "":
+				_mouth_hold = 0.0
+		else:
+			_mouth_hold = MOUTH_HOLD
+	_mouth_hold -= delta
+	_set_mouths(_mouth_hold > 0.0)
+
+
+func _set_mouths(on: bool) -> void:
+	for face: VNEngineFaceAnimator in _mouths:
+		if is_instance_valid(face):
+			face.talk(on)
 
 
 func _pass_event(index: int, mult: float) -> void:
@@ -589,6 +664,8 @@ func _apply_side_image(node: VNEngineStoryNode) -> void:
 	if changed:
 		side_image.texture = load(path) as Texture2D
 		_side_path = path
+		side_face.configure(_cast_entry(node.speaker_id))
+		side_face.set_base(path)
 	side_image.show()
 	text_margin.add_theme_constant_override("margin_left", int(SIDE_IMAGE_LEFT + SIDE_IMAGE_WIDTH + SIDE_IMAGE_GAP))
 	if _side_tween != null and _side_tween.is_valid():
@@ -606,7 +683,13 @@ func _hide_side_image() -> void:
 	side_image.hide()
 	side_image.texture = null
 	_side_path = ""
+	side_face.set_base("")
 	text_margin.add_theme_constant_override("margin_left", _text_margin_left)
+
+
+func _cast_entry(speaker_id: String) -> VNEngineCastMember:
+	var db: VNEngineCast = runner.ctx.characters.cast
+	return db.get_entry(speaker_id) if db != null else null
 
 
 func _side_image_path(node: VNEngineStoryNode) -> String:
@@ -617,8 +700,7 @@ func _side_image_path(node: VNEngineStoryNode) -> String:
 		return ""
 	if not VNEngineMain.game().get_ui().side_image_enabled:
 		return ""
-	var db: VNEngineCast = runner.ctx.characters.cast
-	var entry: VNEngineCastMember = db.get_entry(speaker_id) if db != null else null
+	var entry: VNEngineCastMember = _cast_entry(speaker_id)
 	if entry != null and not entry.side_image:
 		return ""
 	var expression: String = node.expression

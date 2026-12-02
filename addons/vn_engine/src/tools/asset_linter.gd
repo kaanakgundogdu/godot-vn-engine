@@ -27,6 +27,7 @@ func _run() -> void:
 		VNEngineMissingSpriteRule.new(),
 		VNEngineUnknownSpeakerRule.new(),
 		VNEngineTranslationRule.new(),
+		VNEngineFaceFramesRule.new(),
 	]
 
 	var sections: Array[String] = []

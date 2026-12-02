@@ -27,6 +27,8 @@ func run(ctx: VNEngineAssetLintContext) -> void:
 		for id in disk_ids:
 			if not id.begins_with(prefix):
 				continue
+			if not VNEngineFaceFrames.parse(id).is_empty():
+				continue
 			var rest: String = id.substr(prefix.length())
 			var parts: PackedStringArray = rest.split("_")
 			if parts.size() != 4:

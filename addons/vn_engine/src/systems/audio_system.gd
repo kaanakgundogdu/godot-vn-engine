@@ -7,6 +7,8 @@ extends Node
 signal channel_finished(channel_name: String)
 
 const LOOPED_CHANNELS: PackedStringArray = ["music", "ambient"]
+const QUIET_DB: float = -36.0
+const LOUD_DB: float = -6.0
 
 var runner: VNEngineStoryRunner
 
@@ -95,6 +97,17 @@ func is_channel_playing(channel_name: String) -> bool:
 		return false
 	var player: AudioStreamPlayer = _players[channel_name]["node"]
 	return player.playing
+
+
+func channel_level(channel_name: String) -> float:
+	if not is_channel_playing(channel_name):
+		return 0.0
+	var player: AudioStreamPlayer = _players[channel_name]["node"]
+	var bus: int = AudioServer.get_bus_index(player.bus)
+	if bus < 0:
+		return 0.0
+	var peak: float = maxf(AudioServer.get_bus_peak_volume_left_db(bus, 0), AudioServer.get_bus_peak_volume_right_db(bus, 0))
+	return clampf(inverse_lerp(QUIET_DB, LOUD_DB, peak), 0.0, 1.0)
 
 
 func play_bgm(resolved_path: String, restart: bool = false) -> void:
