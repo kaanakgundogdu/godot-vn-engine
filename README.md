@@ -51,6 +51,11 @@ The dialogue box has Auto, Skip, Log, Save, Load, Settings and Menu buttons.
 
 <p align="left"><img src="readme_files/images/vn_eng_%20(8).png" width="640" alt="dialogue box"></p>
 
+Characters move their mouth while they talk and blink. Put the mouth and
+blink frames next to the sprite and the engine finds them.
+
+<p align="left"><img src="readme_files/images/mouth_and_blink.gif" width="640" alt="character talking and blinking"></p>
+
 Press **F3** in debug builds to see the current chapter, line and flags.
 
 <p align="left"><img src="readme_files/images/vn_eng_%20(9).png" width="640" alt="debug panel"></p>
