@@ -34,6 +34,15 @@ you export, the scenario files will be missing and the game will show a
 "scenario file not found" error. So turn it on now and forget
 about it.
 
+Then open the **VN Engine** tab at the top of the editor, next to 2D, 3D
+and Script. If your project has no game yet, it shows a short form: pick
+a folder and a game id, start with an empty game or a copy of the sample
+game, and press Create. It makes the folder, the config files, a first
+chapter and a `play_game.tscn` scene to run. It makes that scene your
+main scene only if you tick the box. For a game you already have, the
+tab shows its chapters and characters and runs it, the Asset Linter or
+Update translations for you.
+
 A game is a folder with the same shape as `sample_game/`:
 
 ```
@@ -43,7 +52,7 @@ res://my_game/
   assets/      your images, music and videos
 ```
 
-The easiest start is to copy `sample_game/` and change it.
+You can also copy `sample_game/` by hand and change it.
 There is no guide for the scenario syntax yet. Read
 `sample_game/scenario/chapter1/scenario1.txt`, it shows the basics.
 

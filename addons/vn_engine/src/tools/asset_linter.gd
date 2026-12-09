@@ -1,17 +1,21 @@
 @tool
+class_name VNEngineAssetLinter
 extends EditorScript
 
 
 const CONTENT_ROOT := "res://addons/vn_engine/sample_game/"
-const REPORT_DIR := "res://vn_engine_reports/"
-const REPORT_FILENAME := "asset_lint_report.md"
+const REPORT_PATH := "res://vn_engine_reports/asset_lint_report.md"
 
 
 func _run() -> void:
-	VNEnginePaths.set_content_root(CONTENT_ROOT)
+	run(CONTENT_ROOT)
+
+
+static func run(content_root: String) -> String:
+	VNEnginePaths.set_content_root(content_root)
 	var ctx := VNEngineAssetLintContext.new()
 	if not ctx.setup():
-		return
+		return ""
 
 	var rules: Array[VNEngineAssetLintRule] = [
 		VNEngineNamingConventionRule.new(),
@@ -36,15 +40,12 @@ func _run() -> void:
 		rule.run(ctx)
 		sections.append(ctx.build_section(rule.title()))
 
-	_write_report(sections, ctx.scenario_paths.size())
+	return _write_report(sections, ctx.scenario_paths.size(), content_root)
 
 
-func _report_path() -> String:
-	return REPORT_DIR + REPORT_FILENAME
-
-
-func _write_report(sections: Array[String], scenario_file_count: int) -> void:
+static func _write_report(sections: Array[String], scenario_file_count: int, content_root: String) -> String:
 	var body := "# Asset Lint Report (AssetLinter)\n\n"
+	body += "Game: %s\n\n" % content_root
 	body += "Generated: %s\n\n" % Time.get_datetime_string_from_system()
 	body += "Scanned scenario files: %d.\n\n" % scenario_file_count
 
@@ -60,7 +61,7 @@ func _write_report(sections: Array[String], scenario_file_count: int) -> void:
 	body += full_body
 	body += "---\n"
 
-	var path: String = _report_path()
+	var path: String = REPORT_PATH
 	var report_dir: String = path.get_base_dir()
 	if not DirAccess.dir_exists_absolute(report_dir):
 		DirAccess.make_dir_recursive_absolute(report_dir)
@@ -68,14 +69,13 @@ func _write_report(sections: Array[String], scenario_file_count: int) -> void:
 	var report_file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	if report_file == null:
 		VNEngineLog.error("AssetLinter", "Could not write report: %s (error code %d)" % [path, FileAccess.get_open_error()])
-		return
+		return ""
 	report_file.store_string(body)
 	report_file.close()
 
-	if path.begins_with("res://"):
-		var fs: EditorFileSystem = EditorInterface.get_resource_filesystem()
-		if fs:
-			fs.scan()
+	if Engine.is_editor_hint():
+		EditorInterface.get_resource_filesystem().scan()
 
 	VNEngineLog.info("AssetLinter", "Report written: %s" % path)
 	VNEngineLog.info("AssetLinter", "Summary: %d ERROR, %d WARNING" % [error_count, warning_count])
+	return path

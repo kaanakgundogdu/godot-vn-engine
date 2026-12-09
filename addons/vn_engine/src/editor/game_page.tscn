@@ -1,0 +1,153 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/vn_engine/src/editor/game_page.gd" id="1_page"]
+
+[node name="Game" type="VBoxContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+script = ExtResource("1_page")
+
+[node name="Header" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Games" type="OptionButton" parent="Header"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+
+[node name="NewGame" type="Button" parent="Header"]
+layout_mode = 2
+text = "New VN"
+
+[node name="Overview" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Counts" type="Label" parent="Overview"]
+layout_mode = 2
+
+[node name="Actions" type="HFlowContainer" parent="Overview"]
+layout_mode = 2
+
+[node name="Run" type="Button" parent="Overview/Actions"]
+layout_mode = 2
+text = "Run game"
+
+[node name="Manifest" type="Button" parent="Overview/Actions"]
+layout_mode = 2
+text = "Open game.tres"
+
+[node name="Lint" type="Button" parent="Overview/Actions"]
+layout_mode = 2
+text = "Asset Linter"
+
+[node name="Translate" type="Button" parent="Overview/Actions"]
+layout_mode = 2
+text = "Update translations"
+
+[node name="Result" type="Label" parent="Overview"]
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Form" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Form"]
+layout_mode = 2
+text = "New visual novel"
+
+[node name="Fields" type="GridContainer" parent="Form"]
+layout_mode = 2
+theme_override_constants/h_separation = 16
+columns = 2
+
+[node name="FolderLabel" type="Label" parent="Form/Fields"]
+layout_mode = 2
+text = "Folder"
+
+[node name="FolderRow" type="HBoxContainer" parent="Form/Fields"]
+layout_mode = 2
+
+[node name="Folder" type="LineEdit" parent="Form/Fields/FolderRow"]
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+
+[node name="Browse" type="Button" parent="Form/Fields/FolderRow"]
+layout_mode = 2
+text = "Browse"
+
+[node name="GameIdLabel" type="Label" parent="Form/Fields"]
+layout_mode = 2
+text = "Game id"
+
+[node name="GameId" type="LineEdit" parent="Form/Fields"]
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+tooltip_text = "Keeps the saves of this game apart from other games."
+
+[node name="LanguageLabel" type="Label" parent="Form/Fields"]
+layout_mode = 2
+text = "Written in"
+
+[node name="Language" type="LineEdit" parent="Form/Fields"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "en"
+tooltip_text = "Language code of the text you write, like en."
+
+[node name="LanguagesLabel" type="Label" parent="Form/Fields"]
+layout_mode = 2
+text = "Translations"
+
+[node name="Languages" type="LineEdit" parent="Form/Fields"]
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+placeholder_text = "ja, de (optional)"
+
+[node name="StartLabel" type="Label" parent="Form/Fields"]
+layout_mode = 2
+text = "Start with"
+
+[node name="Start" type="OptionButton" parent="Form/Fields"]
+layout_mode = 2
+size_flags_horizontal = 0
+selected = 0
+item_count = 2
+popup/item_0/text = "Empty game"
+popup/item_0/id = 0
+popup/item_1/text = "Copy of the sample game"
+popup/item_1/id = 1
+
+[node name="MainSceneLabel" type="Control" parent="Form/Fields"]
+layout_mode = 2
+
+[node name="MainScene" type="CheckBox" parent="Form/Fields"]
+layout_mode = 2
+text = "Make it the main scene (runs with F5)"
+
+[node name="Problem" type="Label" parent="Form"]
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Form"]
+layout_mode = 2
+
+[node name="Create" type="Button" parent="Form/Buttons"]
+layout_mode = 2
+text = "Create"
+
+[node name="Cancel" type="Button" parent="Form/Buttons"]
+layout_mode = 2
+text = "Cancel"
+
+[node name="FolderDialog" type="EditorFileDialog" parent="."]
+title = "Pick a folder for the game"
+file_mode = 2

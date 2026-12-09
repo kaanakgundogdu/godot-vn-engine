@@ -3,6 +3,7 @@ class_name VNEngineTranslationBuilder
 extends RefCounted
 
 const ENGINE_SRC := "res://addons/vn_engine/src/"
+const EDITOR_SRC := "res://addons/vn_engine/src/editor/"
 const SKIPPED_SCENES := ["card_overlay.tscn", "dev_overlay.tscn", "diagnostics_screen.tscn"]
 const CHANGED := "changed"
 const UNUSED := "unused"
@@ -25,6 +26,22 @@ static func build_all() -> Array[Dictionary]:
 	for root in find_content_roots():
 		reports.append(build(root))
 	return reports
+
+
+static func update(roots: PackedStringArray) -> void:
+	for root in roots:
+		var report: Dictionary = build(root)
+		if report.has("error"):
+			push_warning("VN Engine: %s: %s" % [report["root"], report["error"]])
+			continue
+		for code: String in report["languages"]:
+			var counts: Dictionary = report["languages"][code]
+			if counts.has("error"):
+				push_warning("VN Engine: " + counts["error"])
+				continue
+			print("VN Engine: %s  %d translated, %d missing, %d changed, %d unused" % [counts["path"], counts["translated"], counts["missing"], counts["changed"], counts["unused"]])
+	if Engine.is_editor_hint():
+		EditorInterface.get_resource_filesystem().scan()
 
 
 static func build(content_root: String) -> Dictionary:
@@ -172,9 +189,10 @@ static func _collect_source_texts(dir_path: String, into: PackedStringArray) -> 
 	if dir == null:
 		return
 	for sub in dir.get_directories():
-		if sub.begins_with(".") or sub == "scenario" or sub == "translations":
+		var sub_path: String = dir_path.path_join(sub) + "/"
+		if sub.begins_with(".") or sub == "scenario" or sub == "translations" or sub_path == EDITOR_SRC:
 			continue
-		_collect_source_texts(dir_path.path_join(sub) + "/", into)
+		_collect_source_texts(sub_path, into)
 	for file_name in dir.get_files():
 		var extension: String = file_name.get_extension()
 		if extension != "tscn" and extension != "gd":
