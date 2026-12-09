@@ -50,8 +50,7 @@ func show_character(id: String, outfit: String, pose: String, expression: String
 	if active_sprites.has(key):
 		var existing: VNEngineCharacterSprite = active_sprites[key]
 		if expression != "":
-			var existing_path := runner.ctx.assets.resolve_character(key, out, ps, expression, sh)
-			existing.set_expression(existing_path)
+			existing.set_look(_look(key, out, ps, expression, sh))
 		if position_str != "":
 			existing.move_to(_resolve_position(position_str), 0.4)
 		return
@@ -66,8 +65,7 @@ func show_character(id: String, outfit: String, pose: String, expression: String
 	active_sprites[key] = sprite
 	sprite.configure_face(entry)
 
-	var path := runner.ctx.assets.resolve_character(key, out, ps, expr, sh)
-	sprite.set_expression(path)
+	sprite.set_look(_look(key, out, ps, expr, sh))
 
 	if entry != null and entry.sprite_scale != 1.0:
 		sprite.offset_left *= entry.sprite_scale
@@ -79,6 +77,26 @@ func show_character(id: String, outfit: String, pose: String, expression: String
 	sprite.anchor_right = ratio
 
 	sprite.enter(transition)
+
+
+func refresh(id: String) -> void:
+	var key := id.to_lower()
+	var shown: Variant = runner.ctx.state.characters.get(key)
+	if not active_sprites.has(key) or not shown is Dictionary:
+		return
+	active_sprites[key].set_look(_look(key, shown.get("outfit", ""), shown.get("pose", ""), shown.get("expression", ""), shown.get("shot", "")))
+
+
+func extras_of(id: String) -> PackedStringArray:
+	var shown: Variant = runner.ctx.state.characters.get(id)
+	if shown is Dictionary and shown.has("extras"):
+		return PackedStringArray(shown["extras"])
+	var entry := _get_db_entry(id)
+	return entry.default_extras if entry != null else PackedStringArray()
+
+
+func _look(key: String, outfit: String, pose: String, expression: String, shot: String) -> Dictionary:
+	return runner.ctx.assets.resolve_look(key, outfit, pose, expression, shot, extras_of(key))
 
 
 func face_of(id: String) -> VNEngineFaceAnimator:

@@ -25,6 +25,10 @@ extends Resource
 ## Size multiplier for this character's sprites. 1.0 fits a 760x1000 box
 ## (almost full screen height). Use it when the art is drawn bigger or smaller.
 @export_range(0.25, 2.0, 0.05) var sprite_scale: float = 1.0
+## Extra layers worn when the character first appears, like ["glasses"].
+## Only for layered characters (a layers/ folder next to the sprites).
+## Scenarios change them with @wear and @unwear.
+@export var default_extras: PackedStringArray = []
 
 @export_group("Side image")
 ## If true, the dialog box shows this character's side image (a small portrait

@@ -21,6 +21,8 @@ func run(ctx: VNEngineAssetLintContext) -> void:
 			continue
 
 		var char_id: String = entry.id
+		if ctx.resolver.is_layered(char_id):
+			continue
 		var prefix: String = char_id + "/" + char_id + "_"
 		var expressions: Dictionary = {}
 

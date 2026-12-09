@@ -19,6 +19,7 @@ func run(ctx: VNEngineAssetLintContext) -> void:
 		"movie": ctx.rx_movie,
 	}
 
+	var layer_rx := RegEx.create_from_string("^(body|outfit|face|extra)(_[a-z0-9]+)*$")
 	for entry in ctx.asset_map.entries:
 		if entry == null or not kind_regex.has(entry.kind):
 			continue
@@ -33,16 +34,17 @@ func run(ctx: VNEngineAssetLintContext) -> void:
 				continue
 
 			var stem: String = basename.get_basename()
+			var layer: bool = entry.kind == "character" and file["rel_dir"].ends_with("/layers/")
 			if entry.kind == "character":
 				stem = VNEngineFaceFrames.base_stem(stem)
-			var matches: bool = rx.search(stem) != null
+			var matches: bool = (layer_rx if layer else rx).search(stem) != null
 			if not matches and entry.kind == "sfx":
 				matches = ctx.rx_ambient.search(stem) != null
 			if not matches:
 				ctx.error("`%s%s` (%s) does not match the naming pattern for its kind" % [root, file["rel_path"], entry.kind])
 				continue
 
-			if entry.kind == "character":
+			if entry.kind == "character" and not layer:
 				var rel_dir: String = file["rel_dir"]
 				if rel_dir == "":
 					ctx.error("`%s%s` (character) is directly under characters/ with no <char_id>/ subfolder" % [root, file["rel_path"]])

@@ -143,6 +143,12 @@ images next to a sprite with `_mouth1`, `_mouth2` or `_blink1`, `_blink2`
 at the end of its name (`mei_casual_base_normal_mid_mouth1.png`), and the
 engine finds them by itself. A sprite without frames stays still.
 
+A character can also be drawn from layers instead of one image per
+combination: put `body_`, `outfit_`, `face_` and `extra_` images in a
+`layers/` folder next to its sprites (`characters/mei/layers/face_happy_mid.png`)
+and the engine stacks them. Scenarios put extras on and off with `@wear mei
+glasses` and `@unwear mei glasses`.
+
 See [Config files](#config-files) for what each file does.
 
 

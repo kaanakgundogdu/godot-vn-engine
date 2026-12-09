@@ -137,7 +137,8 @@ func _collect_asset_paths(script: VNEngineStoryScript, resolver: VNEngineAssetRe
 							path = resolver.resolve("background", asset_id)
 						_add_path(result, seen, path)
 				"show":
-					_add_path(result, seen, _resolve_show(args, resolver, cast))
+					for path in _resolve_show(args, resolver, cast):
+						_add_path(result, seen, path)
 
 	return PackedStringArray(result)
 
@@ -166,10 +167,10 @@ func _resolve_preload_value(value: String, resolver: VNEngineAssetResolver) -> S
 	return path
 
 
-func _resolve_show(args: String, resolver: VNEngineAssetResolver, cast: VNEngineCast) -> String:
+func _resolve_show(args: String, resolver: VNEngineAssetResolver, cast: VNEngineCast) -> PackedStringArray:
 	var parsed: Dictionary = VNEngineCmdShow.parse_show_args(args)
 	if parsed.is_empty():
-		return ""
+		return PackedStringArray()
 
 	var id: String = parsed["id"]
 	var expression: String = parsed["expression"]
@@ -187,7 +188,8 @@ func _resolve_show(args: String, resolver: VNEngineAssetResolver, cast: VNEngine
 	if shot == "" and entry != null:
 		shot = entry.default_shot
 
-	return resolver.resolve_character(id, outfit, pose, expression, shot)
+	var extras: PackedStringArray = entry.default_extras if entry != null else PackedStringArray()
+	return resolver.resolve_look(id, outfit, pose, expression, shot, extras)["paths"]
 
 
 func _first_token(args: String) -> String:

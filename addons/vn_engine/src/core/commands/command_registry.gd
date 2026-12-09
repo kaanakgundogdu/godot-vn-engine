@@ -10,6 +10,8 @@ const _CMD_CG_HIDE: GDScript = preload("res://addons/vn_engine/src/core/commands
 const _CMD_SHOW: GDScript = preload("res://addons/vn_engine/src/core/commands/cmd_show.gd")
 const _CMD_HIDE: GDScript = preload("res://addons/vn_engine/src/core/commands/cmd_hide.gd")
 const _CMD_LEAVE: GDScript = preload("res://addons/vn_engine/src/core/commands/cmd_leave.gd")
+const _CMD_WEAR: GDScript = preload("res://addons/vn_engine/src/core/commands/cmd_wear.gd")
+const _CMD_UNWEAR: GDScript = preload("res://addons/vn_engine/src/core/commands/cmd_unwear.gd")
 const _CMD_MOVE: GDScript = preload("res://addons/vn_engine/src/core/commands/cmd_move.gd")
 const _CMD_SHAKE: GDScript = preload("res://addons/vn_engine/src/core/commands/cmd_shake.gd")
 const _CMD_ANIMATE: GDScript = preload("res://addons/vn_engine/src/core/commands/cmd_animate.gd")
@@ -46,7 +48,7 @@ const _CMD_TEXTFX: GDScript = preload("res://addons/vn_engine/src/core/commands/
 const _CMD_TTS: GDScript = preload("res://addons/vn_engine/src/core/commands/cmd_tts.gd")
 
 const NAMES: PackedStringArray = [
-	"bg", "cg", "cg_hide", "show", "hide", "leave", "move", "shake", "animate",
+	"bg", "cg", "cg_hide", "show", "hide", "leave", "wear", "unwear", "move", "shake", "animate",
 	"transition", "window",
 	"music", "bgm_stop", "ambient", "sfx", "voice", "movie",
 	"set_var", "flag", "jump", "jump_if", "call", "return", "scene", "wait",
@@ -62,6 +64,8 @@ const SCRIPTS: Dictionary = {
 	"show": _CMD_SHOW,
 	"hide": _CMD_HIDE,
 	"leave": _CMD_LEAVE,
+	"wear": _CMD_WEAR,
+	"unwear": _CMD_UNWEAR,
 	"move": _CMD_MOVE,
 	"shake": _CMD_SHAKE,
 	"animate": _CMD_ANIMATE,

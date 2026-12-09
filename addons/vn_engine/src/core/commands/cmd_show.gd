@@ -46,7 +46,13 @@ func apply(args: String, ctx: VNEngineCommandContext) -> void:
 	if transition == "":
 		transition = "fade"
 
-	ctx.state.characters[id] = {"expression": expression, "position": position, "outfit": outfit, "pose": pose, "shot": shot}
+	var extras: Array = []
+	var shown: Variant = ctx.state.characters.get(id)
+	if shown is Dictionary and shown.has("extras"):
+		extras = shown["extras"]
+	elif entry:
+		extras = Array(entry.default_extras)
+	ctx.state.characters[id] = {"expression": expression, "position": position, "outfit": outfit, "pose": pose, "shot": shot, "extras": extras}
 
 	if ctx.characters:
 		ctx.characters.show_character(id, outfit, pose, expression, shot, layer_position, transition)

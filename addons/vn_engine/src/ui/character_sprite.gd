@@ -4,6 +4,7 @@ extends Control
 @onready var sprite: TextureRect = $Sprite
 @onready var face: VNEngineFaceAnimator = VNEngineFaceAnimator.new(sprite)
 
+var _layers: Array[TextureRect] = []
 var _fade_tween: Tween
 var _move_tween: Tween
 var _tint_tween: Tween
@@ -18,14 +19,39 @@ func configure_face(member: VNEngineCastMember) -> void:
 	face.configure(member)
 
 
-func set_expression(image_path: String) -> void:
-	if image_path == "":
+func set_look(look: Dictionary) -> void:
+	var paths: PackedStringArray = look["paths"]
+	if paths.is_empty():
 		return
-	if ResourceLoader.exists(image_path):
-		sprite.texture = load(image_path) as Texture2D
-		face.set_base(image_path)
-	else:
-		VNEngineLog.warn("CharacterSprite", "Image not found: %s" % image_path)
+	var textures: Array[Texture2D] = []
+	for path in paths:
+		if not ResourceLoader.exists(path):
+			VNEngineLog.warn("CharacterSprite", "Image not found: %s" % path)
+			return
+		textures.append(load(path) as Texture2D)
+	sprite.texture = textures[0]
+	for i in range(1, textures.size()):
+		if i > _layers.size():
+			_layers.append(_new_layer())
+		_layers[i - 1].texture = textures[i]
+		sprite.move_child(_layers[i - 1], i - 1)
+	for i in range(textures.size() - 1, _layers.size()):
+		_layers[i].texture = null
+	if look["layered"]:
+		face.mode = "layer"
+	face.set_base(look["face"])
+	for i in range(paths.find(look["face"]), textures.size() - 1):
+		sprite.move_child(_layers[i], -1)
+
+
+func _new_layer() -> TextureRect:
+	var rect := TextureRect.new()
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.expand_mode = sprite.expand_mode
+	rect.stretch_mode = sprite.stretch_mode
+	sprite.add_child(rect)
+	return rect
 
 
 func move_to(x_ratio: float, duration: float) -> void:

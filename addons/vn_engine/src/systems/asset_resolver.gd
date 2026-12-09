@@ -77,6 +77,48 @@ func resolve_character(char_id: String, outfit: String, pose: String, expression
 	return ""
 
 
+func is_layered(char_id: String) -> bool:
+	var cache_key: String = "layered|" + char_id
+	if not _cache.has(cache_key):
+		var entry: VNEngineAssetMapEntry = _entries.get("character", null)
+		_cache[cache_key] = entry != null and DirAccess.dir_exists_absolute(entry.root + char_id + "/layers")
+	return _cache[cache_key]
+
+
+func resolve_look(char_id: String, outfit: String, pose: String, expression: String, shot: String, extras: PackedStringArray = []) -> Dictionary:
+	if not is_layered(char_id):
+		var path: String = resolve_character(char_id, outfit, pose, expression, shot)
+		return {"paths": PackedStringArray([path] if path != "" else []), "face": path, "layered": false}
+	var paths := PackedStringArray()
+	var body: String = _layer(char_id, ["body_%s_%s" % [pose, shot], "body_" + pose, "body"], true)
+	var face: String = _layer(char_id, ["face_%s_%s" % [expression, shot], "face_" + expression], true)
+	for path in [body, _layer(char_id, ["outfit_%s_%s_%s" % [outfit, pose, shot], "outfit_%s_%s" % [outfit, pose], "outfit_" + outfit], false), face]:
+		if path != "":
+			paths.append(path)
+	for extra in extras:
+		var path: String = _layer(char_id, ["extra_%s_%s_%s" % [extra, pose, shot], "extra_%s_%s" % [extra, pose], "extra_" + extra], true)
+		if path != "":
+			paths.append(path)
+	return {"paths": paths, "face": face, "layered": true}
+
+
+func _layer(char_id: String, names: Array, needed: bool) -> String:
+	var cache_key: String = "layer|%s|%s" % [char_id, names[0]]
+	if _cache.has(cache_key):
+		return _cache[cache_key]
+	var entry: VNEngineAssetMapEntry = _entries.get("character")
+	var folder: String = entry.root + char_id + "/layers/"
+	for file_name: String in names:
+		for ext: String in entry.extensions:
+			if ResourceLoader.exists(folder + file_name + ext):
+				_cache[cache_key] = folder + file_name + ext
+				return folder + file_name + ext
+	if needed:
+		_warn_once("character", char_id + "|" + names[0], "'%s' layer of '%s' not found in %s" % [names[0], char_id, folder])
+	_cache[cache_key] = ""
+	return ""
+
+
 func resolve_side(char_id: String, expression: String) -> String:
 	var cache_key: String = "side|%s|%s" % [char_id, expression]
 	if _cache.has(cache_key):
