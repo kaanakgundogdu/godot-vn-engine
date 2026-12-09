@@ -4,7 +4,10 @@ extends VBoxContainer
 const THEME_FILE := "config/screens/theme.tres"
 const UI_FILE := "config/screens/ui.tres"
 
+signal game_picked(root: String)
+
 var _roots: PackedStringArray = []
+var _wanted: String = ""
 var _settings: Dictionary = {}
 var _theme: Theme
 
@@ -44,7 +47,7 @@ func _ready() -> void:
 func _on_visibility_changed() -> void:
 	if not visible:
 		return
-	var selected: String = _root()
+	var selected: String = _wanted if _wanted != "" else _root()
 	_roots = VNEngineTranslationBuilder.find_content_roots()
 	_games.clear()
 	for root in _roots:
@@ -70,7 +73,13 @@ func _ui(root: String) -> VNEngineUiDef:
 	return manifest.ui if manifest != null else null
 
 
+func pick_game(root: String) -> void:
+	_wanted = root
+
+
 func _load_game() -> void:
+	_wanted = _root()
+	game_picked.emit(_wanted)
 	var ui: VNEngineUiDef = _ui(_root())
 	var current: Theme = ui.theme if ui != null else null
 	_settings = VNEngineThemeBuilder.settings_of(current)

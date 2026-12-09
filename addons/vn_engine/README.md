@@ -59,6 +59,8 @@ res://my_game/
 ```
 
 You can also copy `sample_game/` by hand and change it.
+Scenario `.txt` files get colors in Godot's script editor (commands, node
+headers, speakers, choices, text tags), taken from your editor theme.
 There is no guide for the scenario syntax yet. Read
 `sample_game/scenario/chapter1/scenario1.txt`, it shows the basics.
 

@@ -1,7 +1,10 @@
 @tool
 extends VBoxContainer
 
+signal game_picked(root: String)
+
 var _roots: PackedStringArray = []
+var _wanted: String = ""
 var _creator := VNEngineGameCreator.new()
 var _id_edited: bool = false
 
@@ -49,7 +52,7 @@ func _ready() -> void:
 
 func _on_visibility_changed() -> void:
 	if visible and not _form.visible:
-		_refresh(_selected_root())
+		_refresh(_wanted if _wanted != "" else _selected_root())
 
 
 func _refresh(select: String = "") -> void:
@@ -75,8 +78,14 @@ func _selected_root() -> String:
 	return _roots[index] if index >= 0 and index < _roots.size() else ""
 
 
+func pick_game(root: String) -> void:
+	_wanted = root
+
+
 func _show_game(index: int) -> void:
 	var root: String = _roots[index]
+	_wanted = root
+	game_picked.emit(root)
 	var manifest := load(root + "config/game.tres") as VNEngineGameManifest
 	var characters: int = 0
 	if ResourceLoader.exists(root + "config/characters/_characters.tres"):

@@ -8,12 +8,17 @@ const TRANSLATIONS_MENU := "VN Engine: Update translations"
 
 var _export_plugin: EditorExportPlugin
 var _main_screen: Control
+var _highlighter: VNEngineScenarioHighlighter
 
 
 func _enter_tree() -> void:
 	_export_plugin = VNEngineExportPluginScript.new()
 	add_export_plugin(_export_plugin)
 	add_tool_menu_item(TRANSLATIONS_MENU, _update_translations)
+	_highlighter = VNEngineScenarioHighlighter.new()
+	EditorInterface.get_script_editor().register_syntax_highlighter(_highlighter)
+	get_tree().node_added.connect(_on_node_added)
+	_color_scenarios.call_deferred()
 	_main_screen = MainScreenScene.instantiate()
 	EditorInterface.get_editor_main_screen().add_child(_main_screen)
 	_make_visible(false)
@@ -25,6 +30,9 @@ func _exit_tree() -> void:
 	_export_plugin = null
 	_main_screen.queue_free()
 	_main_screen = null
+	get_tree().node_added.disconnect(_on_node_added)
+	EditorInterface.get_script_editor().unregister_syntax_highlighter(_highlighter)
+	_highlighter = null
 
 
 func _has_main_screen() -> bool:
@@ -42,6 +50,18 @@ func _get_plugin_name() -> String:
 
 func _get_plugin_icon() -> Texture2D:
 	return ICON
+
+
+func _on_node_added(node: Node) -> void:
+	if node is ScriptEditorBase:
+		_color_scenarios.call_deferred()
+
+
+func _color_scenarios() -> void:
+	for editor in EditorInterface.get_script_editor().get_open_script_editors():
+		var edit := editor.get_base_editor() as TextEdit
+		if edit != null and edit.syntax_highlighter != null and edit.syntax_highlighter.get_class() == "EditorPlainTextSyntaxHighlighter" and VNEngineScenarioHighlighter.looks_like_scenario(edit):
+			edit.syntax_highlighter = VNEngineScenarioHighlighter.new()
 
 
 func _update_translations() -> void:
