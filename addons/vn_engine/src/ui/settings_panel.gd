@@ -218,7 +218,7 @@ func _format_rate(value: float) -> String:
 
 
 func _apply_font_preview() -> void:
-	var base: int = get_theme_default_font_size()
+	var base: int = VNEngineStoryFonts.base_size(self)
 	for key: String in ["normal_font_size", "bold_font_size", "italics_font_size", "bold_italics_font_size"]:
 		story_font_preview.add_theme_font_size_override(key, base)
 	VNEngineSettings.apply_story_font(story_font_preview, _draft.story_font)
@@ -284,7 +284,7 @@ func _on_text_speed_changed(value: float) -> void:
 
 
 func _apply_preview_size() -> void:
-	var base: int = get_theme_default_font_size()
+	var base: int = VNEngineStoryFonts.base_size(self)
 	var size: int = int(round(base * clampf(_draft.text_scale, VNEngineSettings.TEXT_SCALE_MIN, VNEngineSettings.TEXT_SCALE_MAX)))
 	for key: String in ["normal_font_size", "bold_font_size", "italics_font_size", "bold_italics_font_size"]:
 		text_speed_preview.add_theme_font_size_override(key, size)

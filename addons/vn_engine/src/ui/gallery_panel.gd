@@ -5,14 +5,7 @@ signal closed
 
 const CARD_SIZE: Vector2 = Vector2(384, 216)
 const LOCKED_CARD_COLOR: Color = Color(0.08, 0.08, 0.1, 1.0)
-const LOCK_LABEL_FONT_SIZE: int = 58
-const BLUR_LOCK_BADGE_FONT_SIZE: int = 28
-
-const CARD_RADIUS: int = 14
 const CARD_INSET: float = 8.0
-const CARD_BORDER: Color = Color(1.0, 1.0, 1.0, 0.1)
-const CARD_BORDER_HOVER: Color = Color(0.45, 0.8, 1.0, 0.5)
-const CARD_BG: Color = Color(0.08, 0.08, 0.12, 0.6)
 
 var _asset_resolver: VNEngineAssetResolver
 var _extras_def: VNEngineExtrasDef = null
@@ -138,7 +131,7 @@ func _create_gallery_button(item: VNEngineExtrasItem, cg_path: String, is_unlock
 	var btn := Button.new()
 	btn.custom_minimum_size = CARD_SIZE
 	btn.clip_contents = true
-	var inset: MarginContainer = _apply_card_frame(btn, CARD_BORDER)
+	var inset: MarginContainer = _apply_card_frame(btn)
 
 	if is_unlocked:
 		var thumb_path: String = item.thumbnail if item.thumbnail != "" else cg_path
@@ -188,7 +181,7 @@ func _build_placeholder_lock_card(btn: Button, item: VNEngineExtrasItem, inset: 
 	lock_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lock_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lock_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	lock_label.add_theme_font_size_override("font_size", LOCK_LABEL_FONT_SIZE)
+	lock_label.theme_type_variation = &"VNGalleryLockLabel"
 	inset.add_child(lock_label)
 
 
@@ -224,11 +217,7 @@ func _build_blur_lock_card(btn: Button, item: VNEngineExtrasItem, cg_path: Strin
 	lock_badge.anchor_top = 1.0
 	lock_badge.anchor_bottom = 1.0
 	lock_badge.offset_top = -40.0
-	lock_badge.add_theme_font_size_override("font_size", BLUR_LOCK_BADGE_FONT_SIZE)
-	lock_badge.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.9))
-	lock_badge.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.8))
-	lock_badge.add_theme_constant_override("shadow_offset_x", 1)
-	lock_badge.add_theme_constant_override("shadow_offset_y", 1)
+	lock_badge.theme_type_variation = &"VNGalleryLockBadge"
 	inset.add_child(lock_badge)
 
 
@@ -256,23 +245,8 @@ func _build_image_lock_card(btn: Button, item: VNEngineExtrasItem, inset: Margin
 	inset.add_child(tex_rect)
 
 
-func _apply_card_frame(btn: Button, border: Color) -> MarginContainer:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = CARD_BG
-	sb.border_color = border
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(CARD_RADIUS)
-	btn.add_theme_stylebox_override("normal", sb)
-
-	var sb_hover := StyleBoxFlat.new()
-	sb_hover.bg_color = CARD_BG
-	sb_hover.border_color = CARD_BORDER_HOVER
-	sb_hover.set_border_width_all(1)
-	sb_hover.set_corner_radius_all(CARD_RADIUS)
-	btn.add_theme_stylebox_override("hover", sb_hover)
-	btn.add_theme_stylebox_override("pressed", sb_hover)
-	btn.add_theme_stylebox_override("focus", sb_hover)
-
+func _apply_card_frame(btn: Button) -> MarginContainer:
+	btn.theme_type_variation = &"VNGalleryCard"
 	var inset := MarginContainer.new()
 	inset.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	inset.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

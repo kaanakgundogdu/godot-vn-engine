@@ -26,21 +26,7 @@ const CHAPTER_COLORS: Array[Color] = [
 	Color(0.96, 0.84, 0.38),
 	Color(0.42, 0.84, 0.88),
 ]
-const ENDING_STRIP: Color = Color(0.85, 0.85, 0.9)
-const BACKGROUND: Color = Color(0.0, 0.0, 0.0, 0.25)
-const BOX_BG: Color = Color(0.10, 0.10, 0.15, 0.95)
-const BOX_BG_LOCKED: Color = Color(0.06, 0.06, 0.09, 0.8)
-const BOX_BORDER: Color = Color(1.0, 1.0, 1.0, 0.16)
-const BOX_BORDER_LOCKED: Color = Color(1.0, 1.0, 1.0, 0.06)
-const BOX_BORDER_HOVER: Color = Color(0.45, 0.8, 1.0, 0.7)
-const BOX_BORDER_CURRENT: Color = Color(1.0, 0.85, 0.4, 1.0)
-const BOX_GLOW_CURRENT: Color = Color(1.0, 0.85, 0.4, 0.22)
-const EDGE_BRIGHT: Color = Color(1.0, 1.0, 1.0, 0.55)
-const EDGE_DIM: Color = Color(1.0, 1.0, 1.0, 0.14)
-const EDGE_PATH: Color = Color(1.0, 0.85, 0.4, 0.95)
-const TEXT_COLOR: Color = Color(1.0, 1.0, 1.0, 0.95)
-const TEXT_LOCKED: Color = Color(1.0, 1.0, 1.0, 0.35)
-const TEXT_KIND: Color = Color(1.0, 1.0, 1.0, 0.5)
+const TYPE := &"VNFlowchart"
 const LOCKED_ALPHA: float = 0.45
 
 var _graph: VNEngineFlowGraph = null
@@ -176,15 +162,15 @@ func _build_edge_lines() -> void:
 			points = _route_edge(from_rect, to_rect, edge.is_back or to_box.layer <= from_box.layer, edge.waypoints)
 		var line: Dictionary = {"points": points}
 		if path_keys.has("%s>%s" % [edge.from_id, edge.to_id]):
-			line["color"] = EDGE_PATH
+			line["color"] = &"edge_path"
 			line["width"] = 3.0
 			on_path.append(line)
 		elif _reached.get(edge.from_id, false) and _reached.get(edge.to_id, false):
-			line["color"] = EDGE_BRIGHT
+			line["color"] = &"edge"
 			line["width"] = 2.0
 			bright.append(line)
 		else:
-			line["color"] = EDGE_DIM
+			line["color"] = &"edge_dim"
 			line["width"] = 1.5
 			dim.append(line)
 	_edge_lines.append_array(dim)
@@ -320,8 +306,12 @@ func _zoom_at(pivot: Vector2, factor: float) -> void:
 	queue_redraw()
 
 
+func _color(id: StringName) -> Color:
+	return get_theme_color(id, TYPE)
+
+
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), BACKGROUND)
+	draw_rect(Rect2(Vector2.ZERO, size), _color(&"background"))
 	if _graph == null:
 		return
 
@@ -337,7 +327,7 @@ func _draw() -> void:
 
 func _draw_edge(line: Dictionary) -> void:
 	var points: PackedVector2Array = line["points"]
-	var color: Color = line["color"]
+	var color: Color = _color(line["color"])
 	var width: float = float(line["width"]) * _zoom
 	var screen_points: PackedVector2Array = PackedVector2Array()
 	for point: Vector2 in points:
@@ -369,19 +359,19 @@ func _draw_box(id: String, font: Font) -> void:
 
 	if is_current:
 		var glow_pad: float = 6.0 * _zoom
-		_box_style.bg_color = BOX_GLOW_CURRENT
+		_box_style.bg_color = _color(&"glow_current")
 		_box_style.border_color = Color.TRANSPARENT
 		_box_style.set_border_width_all(0)
 		_box_style.set_corner_radius_all(radius + int(glow_pad))
 		draw_style_box(_box_style, rect.grow(glow_pad))
 
-	_box_style.bg_color = BOX_BG if reached else BOX_BG_LOCKED
+	_box_style.bg_color = _color(&"box" if reached else &"box_locked")
 	if is_current:
-		_box_style.border_color = BOX_BORDER_CURRENT
+		_box_style.border_color = _color(&"border_current")
 	elif hovered:
-		_box_style.border_color = BOX_BORDER_HOVER
+		_box_style.border_color = _color(&"border_hover")
 	else:
-		_box_style.border_color = BOX_BORDER if reached else BOX_BORDER_LOCKED
+		_box_style.border_color = _color(&"border" if reached else &"border_locked")
 	_box_style.set_border_width_all(border)
 	_box_style.set_corner_radius_all(radius)
 	draw_style_box(_box_style, rect)
@@ -401,7 +391,7 @@ func _draw_box(id: String, font: Font) -> void:
 	var kind_size: int = maxi(6, int(KIND_FONT_SIZE * _zoom))
 	var center_y: float = rect.get_center().y
 	var title: String = box.title if reached else tr(_locked_text)
-	var title_color: Color = TEXT_COLOR if reached else TEXT_LOCKED
+	var title_color: Color = _color(&"text" if reached else &"text_locked")
 
 	var kind_text: String = _kind_text(box)
 	if kind_text == "":
@@ -409,7 +399,7 @@ func _draw_box(id: String, font: Font) -> void:
 		_draw_fitted(font, Vector2(text_left, baseline), title, title_size, text_width, title_color)
 		return
 
-	var kind_color: Color = TEXT_KIND if reached else TEXT_LOCKED
+	var kind_color: Color = _color(&"text_kind" if reached else &"text_locked")
 	var kind_baseline: float = center_y - 4.0 * _zoom
 	_draw_fitted(font, Vector2(text_left, kind_baseline), kind_text, kind_size, text_width, kind_color)
 	var title_baseline: float = center_y + font.get_ascent(title_size) - 2.0 * _zoom
@@ -432,7 +422,7 @@ func _draw_fitted(font: Font, pos: Vector2, text: String, font_size: int, max_wi
 
 func _strip_color(box: VNEngineFlowGraph.Box) -> Color:
 	if box.kind == "ending" or box.chapter_index < 0:
-		return ENDING_STRIP
+		return _color(&"ending_strip")
 	return CHAPTER_COLORS[box.chapter_index % CHAPTER_COLORS.size()]
 
 

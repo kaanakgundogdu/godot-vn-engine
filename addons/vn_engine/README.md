@@ -43,6 +43,12 @@ main scene only if you tick the box. For a game you already have, the
 tab shows its chapters and characters and runs it, the Asset Linter or
 Update translations for you.
 
+The **Look** page of the same tab changes how the engine UI looks: start
+from Night, Paper or Classic, pick the highlight, text and text box colors,
+the corners and a font, and see it on a real text box before you press
+Save. It writes a normal Theme file to `config/screens/theme.tres`, so you
+can keep editing it in Godot's theme editor.
+
 A game is a folder with the same shape as `sample_game/`:
 
 ```

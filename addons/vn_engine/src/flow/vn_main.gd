@@ -145,7 +145,7 @@ func _exit_tree() -> void:
 	if _current == self:
 		_current = null
 	_restore_window_scaling()
-	if _engine_theme != null and get_tree().node_added.is_connected(_on_node_added):
+	if get_tree().node_added.is_connected(_on_node_added):
 		get_tree().node_added.disconnect(_on_node_added)
 
 
@@ -167,6 +167,15 @@ func _theme_control(node: Node) -> void:
 	if control == null or control.theme != null or control.get_parent() is Control:
 		return
 	control.theme = _engine_theme
+
+
+static func engine_theme(custom: Theme) -> Theme:
+	var base: Theme = load(DEFAULT_THEME_PATH)
+	if custom == null:
+		return base
+	var merged: Theme = base.duplicate()
+	merged.merge_with(custom)
+	return merged
 
 
 func _apply_window_scaling() -> void:
@@ -234,15 +243,12 @@ func _ready() -> void:
 	var save_toast: VNEngineSaveToast = system_layer.get_node_or_null("SaveToast") as VNEngineSaveToast
 	if save_toast != null:
 		_saves.saved.connect(save_toast.on_saved)
-	var engine_theme: Theme = null
-	if str(ProjectSettings.get_setting("gui/theme/custom", "")) == "":
-		engine_theme = load(DEFAULT_THEME_PATH)
-		_engine_theme = engine_theme
-		_theme_subtree(self)
-		get_tree().node_added.connect(_on_node_added)
 	var ui: VNEngineUiDef = _game.get_ui()
-	screen_stack = VNEngineScreenStack.new(screen_layer, screen_fader, ui.screens, engine_theme)
-	overlay_stack = VNEngineOverlayStack.new(overlay_layer, screen_stack, ui.overlays, engine_theme)
+	_engine_theme = engine_theme(ui.theme)
+	_theme_subtree(self)
+	get_tree().node_added.connect(_on_node_added)
+	screen_stack = VNEngineScreenStack.new(screen_layer, screen_fader, ui.screens, _engine_theme)
+	overlay_stack = VNEngineOverlayStack.new(overlay_layer, screen_stack, ui.overlays, _engine_theme)
 	screen_stack.before_swap = overlay_stack.close_all
 
 	match start_mode:

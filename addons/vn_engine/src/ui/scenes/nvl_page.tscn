@@ -1,9 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://addons/vn_engine/src/ui/nvl_page.gd" id="1_nvlpg"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_page"]
-bg_color = Color(0.05, 0.05, 0.09, 0.85)
 
 [node name="NvlPage" type="Control"]
 visible = false
@@ -24,7 +21,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_page")
+theme_type_variation = &"VNNvlPage"
 
 [node name="Content" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -56,8 +53,7 @@ layout_mode = 0
 offset_right = 40.0
 offset_bottom = 36.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.85)
-theme_override_font_sizes/font_size = 28
+theme_type_variation = &"VNContinueIndicator"
 text = "▼"
 horizontal_alignment = 1
 vertical_alignment = 1

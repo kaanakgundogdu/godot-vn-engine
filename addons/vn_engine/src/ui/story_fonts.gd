@@ -16,6 +16,10 @@ const ITALIC_SLANT := 0.2
 static var _cache: Dictionary = {}
 
 
+static func base_size(node: Control) -> int:
+	return node.get_theme_font_size(&"normal_font_size", &"VNDialogText")
+
+
 static func font_for(id: String, bold: bool, italic: bool) -> Font:
 	if not _FILES.has(id):
 		return null

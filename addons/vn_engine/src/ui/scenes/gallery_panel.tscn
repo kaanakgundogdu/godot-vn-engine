@@ -1,10 +1,6 @@
-[gd_scene load_steps=3 format=3 uid="uid://c4qenp6tt62yk"]
+[gd_scene load_steps=2 format=3 uid="uid://c4qenp6tt62yk"]
 
 [ext_resource type="Script" uid="uid://vv7tw3ud8viu" path="res://addons/vn_engine/src/ui/gallery_panel.gd" id="1_vdefy"]
-
-[sub_resource type="StyleBoxLine" id="StyleBoxLine_sep"]
-color = Color(1, 1, 1, 0.12)
-thickness = 1
 
 [node name="GalleryPanel" type="ColorRect"]
 anchors_preset = 15
@@ -55,7 +51,6 @@ text = "Close"
 
 [node name="HeaderSeparator" type="HSeparator" parent="ContentMargin/ContentVBox"]
 layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxLine_sep")
 
 [node name="GalleryScrollContainer" type="ScrollContainer" parent="ContentMargin/ContentVBox"]
 unique_name_in_owner = true

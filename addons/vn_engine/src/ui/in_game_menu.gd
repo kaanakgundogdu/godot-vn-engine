@@ -9,9 +9,7 @@ signal load_menu_requested
 signal settings_requested
 signal menu_requested
 
-const NORMAL_FONT_COLOR: Color = Color(0.8, 0.8, 0.85, 0.75)
-const AUTO_ACTIVE_COLOR: Color = Color(0.45, 0.8, 1.0)
-const SKIP_ACTIVE_COLOR: Color = Color(1.0, 0.7, 0.3)
+const BUTTON_TYPE := &"VNQuickMenuButton"
 const PULSE_ALPHA: float = 0.55
 const PULSE_DURATION: float = 1.2
 
@@ -115,9 +113,11 @@ func _on_mode_changed() -> void:
 		var normal_skip: bool = runner.is_skip and not runner.skip_to_choice
 		skip_btn.set_pressed_no_signal(normal_skip)
 		choice_skip_btn.set_pressed_no_signal(runner.skip_to_choice)
-		_auto_tween = _apply_active_style(auto_btn, runner.is_auto, AUTO_ACTIVE_COLOR, _auto_tween)
-		_skip_tween = _apply_active_style(skip_btn, normal_skip, SKIP_ACTIVE_COLOR, _skip_tween)
-		_choice_skip_tween = _apply_active_style(choice_skip_btn, runner.skip_to_choice, SKIP_ACTIVE_COLOR, _choice_skip_tween)
+		var auto_color: Color = get_theme_color(&"font_auto_color", BUTTON_TYPE)
+		var skip_color: Color = get_theme_color(&"font_skip_color", BUTTON_TYPE)
+		_auto_tween = _apply_active_style(auto_btn, runner.is_auto, auto_color, _auto_tween)
+		_skip_tween = _apply_active_style(skip_btn, normal_skip, skip_color, _skip_tween)
+		_choice_skip_tween = _apply_active_style(choice_skip_btn, runner.skip_to_choice, skip_color, _choice_skip_tween)
 
 
 func _apply_active_style(btn: Button, active: bool, color: Color, tween: Tween) -> Tween:
@@ -134,7 +134,7 @@ func _apply_active_style(btn: Button, active: bool, color: Color, tween: Tween) 
 	if tween != null and tween.is_valid():
 		tween.kill()
 	btn.modulate.a = 1.0
-	_set_button_font_color(btn, NORMAL_FONT_COLOR)
+	_set_button_font_color(btn, get_theme_color(&"font_color", BUTTON_TYPE))
 	return null
 
 

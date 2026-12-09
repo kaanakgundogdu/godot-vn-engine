@@ -1,10 +1,6 @@
-[gd_scene load_steps=3 format=3 uid="uid://dv7wu6vujor8j"]
+[gd_scene load_steps=2 format=3 uid="uid://dv7wu6vujor8j"]
 
 [ext_resource type="Script" uid="uid://dcg5f8yfvvwm0" path="res://addons/vn_engine/src/ui/log_ui.gd" id="1_pd0rc"]
-
-[sub_resource type="StyleBoxLine" id="StyleBoxLine_sep"]
-color = Color(1, 1, 1, 0.12)
-thickness = 1
 
 [node name="LogUI" type="ColorRect" node_paths=PackedStringArray("runner")]
 visible = false
@@ -39,7 +35,6 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"VNHeadingLabel"
-theme_override_colors/font_color = Color(0.8, 0.8, 0.85, 1)
 text = "Log"
 
 [node name="CloseLogButton" type="Button" parent="Column/HeaderBar"]
@@ -50,7 +45,6 @@ text = "Close"
 
 [node name="HeaderSeparator" type="HSeparator" parent="Column"]
 layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxLine_sep")
 
 [node name="ScrollContainer" type="ScrollContainer" parent="Column"]
 unique_name_in_owner = true

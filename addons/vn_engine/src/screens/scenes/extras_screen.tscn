@@ -1,10 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://addons/vn_engine/src/screens/extras_screen.gd" id="1"]
-
-[sub_resource type="StyleBoxLine" id="StyleBoxLine_sep"]
-color = Color(1, 1, 1, 0.12)
-thickness = 1
 
 [node name="ExtrasScreen" type="Control"]
 layout_mode = 3
@@ -66,7 +62,6 @@ text = "Back"
 
 [node name="HeaderSeparator" type="HSeparator" parent="Margin/VBox"]
 layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxLine_sep")
 
 [node name="ExtrasTabs" type="TabContainer" parent="Margin/VBox"]
 unique_name_in_owner = true

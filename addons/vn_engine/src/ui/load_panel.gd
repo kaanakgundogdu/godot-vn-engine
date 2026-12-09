@@ -10,15 +10,7 @@ const TOTAL_PAGES: int = 5
 
 enum Category { SAVES, AUTO, QUICK }
 
-const CARD_RADIUS: int = 10
-const CARD_BG: Color = Color(0.08, 0.08, 0.12, 0.75)
-const CARD_BG_HOVER: Color = Color(0.13, 0.13, 0.19, 0.88)
-const CARD_BORDER: Color = Color(1.0, 1.0, 1.0, 0.08)
-const CARD_BORDER_HOVER: Color = Color(0.45, 0.8, 1.0, 0.45)
-const CARD_BG_DISABLED: Color = Color(0.05, 0.05, 0.07, 0.55)
-const CARD_BORDER_DISABLED: Color = Color(1.0, 1.0, 1.0, 0.05)
 const MONTHS: PackedStringArray = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-const LOCKED_BADGE_COLOR: Color = Color(1.0, 0.7, 0.3, 0.9)
 
 var current_category: Category = Category.SAVES
 var current_page: int = 1
@@ -51,18 +43,12 @@ func _on_close_pressed() -> void:
 
 
 func _setup_categories() -> void:
-	var selected: StyleBoxFlat = _card_style(CARD_BG_HOVER, CARD_BORDER_HOVER)
-	var normal: StyleBox = saves_category_btn.get_theme_stylebox("normal")
-	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-		selected.set_content_margin(side, normal.get_content_margin(side))
 	var categories: Dictionary = {
 		saves_category_btn: Category.SAVES,
 		auto_category_btn: Category.AUTO,
 		quick_category_btn: Category.QUICK,
 	}
 	for btn: Button in categories:
-		btn.add_theme_stylebox_override("pressed", selected)
-		btn.add_theme_stylebox_override("hover_pressed", selected)
 		btn.pressed.connect(_on_category_pressed.bind(categories[btn]))
 
 
@@ -130,21 +116,9 @@ func _build_special_card(slot_id: int, label: String) -> Button:
 		locked_lbl.text = tr("Locked")
 		locked_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		locked_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		locked_lbl.theme_type_variation = &"VNSmallLabel"
-		locked_lbl.add_theme_color_override("font_color", LOCKED_BADGE_COLOR)
+		locked_lbl.theme_type_variation = &"VNLockedLabel"
 		card.get_child(0).add_child(locked_lbl)
 	return card
-
-
-func _card_style(bg: Color, border: Color) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg
-	sb.border_color = border
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(CARD_RADIUS)
-	sb.content_margin_top = 10.0
-	sb.content_margin_bottom = 10.0
-	return sb
 
 
 func _build_card(slot_id: int, display_name: String) -> Button:
@@ -152,11 +126,7 @@ func _build_card(slot_id: int, display_name: String) -> Button:
 
 	var slot_btn := Button.new()
 	slot_btn.custom_minimum_size = Vector2(340, 250)
-	slot_btn.add_theme_stylebox_override("normal", _card_style(CARD_BG, CARD_BORDER))
-	slot_btn.add_theme_stylebox_override("hover", _card_style(CARD_BG_HOVER, CARD_BORDER_HOVER))
-	slot_btn.add_theme_stylebox_override("pressed", _card_style(CARD_BG_HOVER, CARD_BORDER_HOVER))
-	slot_btn.add_theme_stylebox_override("focus", _card_style(CARD_BG_HOVER, CARD_BORDER_HOVER))
-	slot_btn.add_theme_stylebox_override("disabled", _card_style(CARD_BG_DISABLED, CARD_BORDER_DISABLED))
+	slot_btn.theme_type_variation = &"VNSaveCard"
 
 	var vbox := VBoxContainer.new()
 	vbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

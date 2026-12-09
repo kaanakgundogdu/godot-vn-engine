@@ -11,7 +11,6 @@ const PICK_GLOW_COLOR: Color = Color(1.3, 1.3, 1.3)
 const OTHERS_FADE_TIME: float = 0.15
 const CHOSEN_DIM: Color = Color(0.65, 0.65, 0.65)
 const HINT_SCALE: float = 0.72
-const HINT_COLOR: Color = Color(1.0, 1.0, 1.0, 0.6)
 const NVL_LIT: Color = Color(1.35, 1.35, 1.35)
 const NVL_DISABLED_ALPHA: float = 0.45
 const NVL_ROW_PAD: float = 4.0
@@ -92,7 +91,7 @@ func _notification(what: int) -> void:
 
 
 func _text_key() -> String:
-	return "%d:%s" % [VNEngineSettings.scaled_font_size(get_theme_default_font_size()), VNEngineMain.settings().story_font]
+	return "%d:%s" % [VNEngineSettings.scaled_font_size(VNEngineStoryFonts.base_size(self)), VNEngineMain.settings().story_font]
 
 
 func _on_settings_changed() -> void:
@@ -104,7 +103,7 @@ func _on_settings_changed() -> void:
 	var live: Array[RichTextLabel] = []
 	for label in _choice_labels:
 		if is_instance_valid(label):
-			VNEngineSettings.apply_story_text(label, get_theme_default_font_size())
+			VNEngineSettings.apply_story_text(label, VNEngineStoryFonts.base_size(self))
 			live.append(label)
 	if live.is_empty():
 		return
@@ -165,22 +164,22 @@ func _on_choices_requested(choices: Array[VNEngineChoiceOption]) -> void:
 			_choice_buttons[choice] = nvl_btn
 			continue
 		var btn := Button.new()
+		btn.theme_type_variation = &"VNChoiceButton"
 		btn.text = ""
 		btn.custom_minimum_size.y = 72
 		btn.custom_minimum_size.x = box_width
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if VNEngineHighContrast.on():
-			_apply_contrast_styles(btn)
 		if ui_def.ui_animations:
 			btn.modulate.a = 0.0
 
 		var label := RichTextLabel.new()
+		label.theme_type_variation = &"VNChoiceText"
 		label.bbcode_enabled = true
 		label.fit_content = true
 		label.scroll_active = false
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		VNEngineSettings.apply_story_text(label, get_theme_default_font_size())
+		VNEngineSettings.apply_story_text(label, VNEngineStoryFonts.base_size(self))
 		VNEngineTextEffects.install(label, false)
 		label.text = VNEngineTextEffects.prepare(VNEngineTextMarkup.strip(VNEngineTextMarkup.interpolate(choice.shown_text(), vars)))
 		if _dims_chosen(ui_def, save_data, chapter_id, choice):
@@ -201,6 +200,8 @@ func _on_choices_requested(choices: Array[VNEngineChoiceOption]) -> void:
 		btn.mouse_entered.connect(_on_button_hover.bind(btn, true))
 		btn.mouse_exited.connect(_on_button_hover.bind(btn, false))
 		button_container.add_child(btn)
+		if VNEngineHighContrast.on():
+			_apply_contrast_styles(btn)
 		_choice_buttons[choice] = btn
 
 	_speak_choices(choices, vars)
@@ -306,21 +307,21 @@ func _apply_contrast_styles(btn: Button) -> void:
 
 func _make_nvl_button(choice: VNEngineChoiceOption, text: String, vars: Dictionary, ui_def: VNEngineUiDef, chapter_id: String, save_data: VNEngineSaveData, labels: Array[RichTextLabel]) -> Button:
 	var btn := Button.new()
+	btn.theme_type_variation = &"VNNvlChoiceButton"
 	btn.flat = true
 	btn.focus_mode = Control.FOCUS_ALL
 	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btn.custom_minimum_size.y = 24.0
-	for style_name in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
-		btn.add_theme_stylebox_override(style_name, StyleBoxEmpty.new())
 
 	var label := RichTextLabel.new()
+	label.theme_type_variation = &"VNDialogText"
 	label.bbcode_enabled = true
 	label.fit_content = true
 	label.scroll_active = false
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_constant_override("line_separation", NVL_LINE_SEPARATION)
-	VNEngineSettings.apply_story_text(label, get_theme_default_font_size())
+	VNEngineSettings.apply_story_text(label, VNEngineStoryFonts.base_size(self))
 	VNEngineTextEffects.install(label, false)
 	label.text = "> " + VNEngineTextEffects.prepare(text)
 	if _dims_chosen(ui_def, save_data, chapter_id, choice):
@@ -352,7 +353,7 @@ func _hint_line(choice: VNEngineChoiceOption, vars: Dictionary, label: RichTextL
 	var size: int = roundi(label.get_theme_font_size(&"normal_font_size") * HINT_SCALE)
 	var text: String = VNEngineTextMarkup.strip(VNEngineTextMarkup.interpolate(choice.shown_hint(), vars))
 	return "
-[font_size=%d][color=#%s]%s[/color][/font_size]" % [size, HINT_COLOR.to_html(), text]
+[font_size=%d][color=#%s]%s[/color][/font_size]" % [size, get_theme_color(&"hint_color", &"VNChoiceText").to_html(), text]
 
 
 func _refresh_nvl_button(btn: Button) -> void:

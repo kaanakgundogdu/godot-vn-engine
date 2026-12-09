@@ -1,22 +1,6 @@
-[gd_scene load_steps=5 format=3 uid="uid://tb1q11j11abg"]
+[gd_scene load_steps=3 format=3 uid="uid://tb1q11j11abg"]
 
 [ext_resource type="Script" uid="uid://b4bdv4q0fbiwj" path="res://addons/vn_engine/src/ui/load_panel.gd" id="1_aeihk"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_window"]
-bg_color = Color(0.05, 0.05, 0.09, 0.9)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 1, 1, 0.12)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
-
-[sub_resource type="StyleBoxLine" id="StyleBoxLine_sep"]
-color = Color(1, 1, 1, 0.12)
-thickness = 1
 
 [sub_resource type="ButtonGroup" id="ButtonGroup_category"]
 
@@ -41,7 +25,7 @@ offset_right = -200.0
 offset_bottom = -120.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_window")
+theme_type_variation = &"VNLoadPanel"
 
 [node name="Margin" type="MarginContainer" parent="WindowPanel"]
 layout_mode = 1
@@ -78,7 +62,6 @@ text = "Close"
 
 [node name="HeaderSeparator" type="HSeparator" parent="WindowPanel/Margin/VBox"]
 layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxLine_sep")
 
 [node name="Body" type="HBoxContainer" parent="WindowPanel/Margin/VBox"]
 layout_mode = 2
@@ -94,6 +77,7 @@ theme_override_constants/separation = 12
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 56)
+theme_type_variation = &"VNCategoryButton"
 toggle_mode = true
 button_pressed = true
 button_group = SubResource("ButtonGroup_category")
@@ -103,6 +87,7 @@ text = "Saves"
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 56)
+theme_type_variation = &"VNCategoryButton"
 toggle_mode = true
 button_group = SubResource("ButtonGroup_category")
 text = "Auto Save"
@@ -111,6 +96,7 @@ text = "Auto Save"
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 56)
+theme_type_variation = &"VNCategoryButton"
 toggle_mode = true
 button_group = SubResource("ButtonGroup_category")
 text = "Quick Save"

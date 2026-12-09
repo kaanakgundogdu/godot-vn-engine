@@ -5,7 +5,6 @@ signal closed
 
 const NARRATOR_DIM := 0.8
 const DEFAULT_ACCENT_COLOR := Color(0.85, 0.78, 1.0)
-const SEPARATOR_COLOR := Color(1.0, 1.0, 1.0, 0.12)
 
 @export var runner: VNEngineStoryRunner
 
@@ -69,15 +68,6 @@ func _clear_log() -> void:
 		child.queue_free()
 
 
-func _build_separator() -> HSeparator:
-	var sep := HSeparator.new()
-	var sb := StyleBoxLine.new()
-	sb.color = SEPARATOR_COLOR
-	sb.thickness = 1
-	sep.add_theme_stylebox_override("separator", sb)
-	return sep
-
-
 func _rebuild() -> void:
 	_clear_log()
 
@@ -91,7 +81,7 @@ func _rebuild() -> void:
 	for i in entries.size():
 		log_container.add_child(_build_entry(entries[i]))
 		if i < entries.size() - 1:
-			log_container.add_child(_build_separator())
+			log_container.add_child(HSeparator.new())
 
 
 func _build_entry(entry: Dictionary) -> Control:
@@ -116,12 +106,13 @@ func _build_entry(entry: Dictionary) -> Control:
 		container.add_child(_build_name_row(speaker_id, line_id, char_entry))
 
 	var text_label := RichTextLabel.new()
+	text_label.theme_type_variation = &"VNLogText"
 	text_label.bbcode_enabled = true
 	text_label.fit_content = true
 	text_label.scroll_active = false
 	text_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	VNEngineSettings.apply_story_text(text_label, get_theme_default_font_size())
+	VNEngineSettings.apply_story_text(text_label, VNEngineStoryFonts.base_size(self))
 	VNEngineTextEffects.install(text_label, false)
 
 	var display_text: String = VNEngineTextEffects.prepare(text_raw)
@@ -146,9 +137,8 @@ func _build_name_row(speaker_id: String, line_id: String, char_entry: VNEngineCa
 	var name_label := Label.new()
 	var display_name: String = VNEngineLocale.text("cast." + speaker_id, char_entry.display_name) if char_entry != null and char_entry.display_name != "" else speaker_id.capitalize().to_upper()
 	name_label.text = display_name
+	name_label.theme_type_variation = &"VNLogName"
 	VNEngineSettings.apply_story_font(name_label)
-	name_label.add_theme_constant_override("outline_size", 4)
-	name_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.55))
 	name_label.add_theme_color_override("font_color", _name_color(char_entry))
 	row.add_child(name_label)
 

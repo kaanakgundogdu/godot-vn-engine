@@ -1,32 +1,7 @@
-[gd_scene load_steps=5 format=3 uid="uid://ck4ghbsetqnae"]
+[gd_scene load_steps=3 format=3 uid="uid://ck4ghbsetqnae"]
 
 [ext_resource type="Script" uid="uid://c5bwrii57k4gk" path="res://addons/vn_engine/src/ui/dialog_ui.gd" id="1_0qifp"]
 [ext_resource type="PackedScene" path="res://addons/vn_engine/src/ui/scenes/nvl_page.tscn" id="2_nvlpg"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_box"]
-bg_color = Color(0.05, 0.05, 0.09, 0.85)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 0.12)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_plate"]
-bg_color = Color(0.05, 0.05, 0.09, 0.92)
-border_width_bottom = 4
-border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-content_margin_left = 16.0
-content_margin_top = 8.0
-content_margin_right = 16.0
-content_margin_bottom = 12.0
 
 [node name="DialogUI" type="Control" node_paths=PackedStringArray("dialog_label", "speaker_label")]
 layout_mode = 3
@@ -55,7 +30,7 @@ offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 1
-theme_override_styles/panel = SubResource("StyleBoxFlat_box")
+theme_type_variation = &"VNDialogBox"
 
 [node name="SideImage" type="TextureRect" parent="BackgroundBox"]
 visible = false
@@ -91,6 +66,7 @@ layout_mode = 2
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 1
+theme_type_variation = &"VNDialogText"
 bbcode_enabled = true
 theme_override_constants/line_separation = 6
 
@@ -112,12 +88,12 @@ alignment = 0
 [node name="NamePlate" type="PanelContainer" parent="NameRow"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_plate")
+theme_type_variation = &"VNNamePlate"
 
 [node name="SpeakerLabel" type="Label" parent="NameRow/NamePlate"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 36
+theme_type_variation = &"VNNameLabel"
 
 [node name="ContinueIndicator" type="Label" parent="."]
 visible = false
@@ -134,8 +110,7 @@ offset_bottom = -62.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
-theme_override_font_sizes/font_size = 28
-theme_override_colors/font_color = Color(1, 1, 1, 0.85)
+theme_type_variation = &"VNContinueIndicator"
 text = "▼"
 horizontal_alignment = 1
 vertical_alignment = 1

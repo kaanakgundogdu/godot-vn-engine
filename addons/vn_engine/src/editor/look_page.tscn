@@ -1,0 +1,239 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://addons/vn_engine/src/editor/look_page.gd" id="1_page"]
+[ext_resource type="PackedScene" path="res://addons/vn_engine/src/ui/scenes/dialog_ui.tscn" id="2_dialog"]
+[ext_resource type="PackedScene" path="res://addons/vn_engine/src/ui/scenes/in_game_menu.tscn" id="3_menu"]
+
+[sub_resource type="Gradient" id="Gradient_sky"]
+colors = PackedColorArray(0.98, 0.78, 0.6, 1, 0.32, 0.4, 0.7, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_sky"]
+gradient = SubResource("Gradient_sky")
+width = 640
+height = 360
+fill_to = Vector2(0, 1)
+
+[node name="Look" type="VBoxContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+script = ExtResource("1_page")
+
+[node name="Games" type="OptionButton" parent="."]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="Body" type="HBoxContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 24
+
+[node name="Settings" type="VBoxContainer" parent="Body"]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Fields" type="GridContainer" parent="Body/Settings"]
+layout_mode = 2
+theme_override_constants/h_separation = 16
+columns = 2
+
+[node name="PresetLabel" type="Label" parent="Body/Settings/Fields"]
+layout_mode = 2
+text = "Start from"
+
+[node name="Preset" type="OptionButton" parent="Body/Settings/Fields"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AccentLabel" type="Label" parent="Body/Settings/Fields"]
+layout_mode = 2
+text = "Highlight"
+
+[node name="Accent" type="ColorPickerButton" parent="Body/Settings/Fields"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+tooltip_text = "Selected tabs, sliders, switches that are on, pressed buttons and the Auto button while it runs."
+edit_alpha = false
+
+[node name="TextLabel" type="Label" parent="Body/Settings/Fields"]
+layout_mode = 2
+text = "Text"
+
+[node name="Text" type="ColorPickerButton" parent="Body/Settings/Fields"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+tooltip_text = "Menu and label text."
+edit_alpha = false
+
+[node name="BoxLabel" type="Label" parent="Body/Settings/Fields"]
+layout_mode = 2
+text = "Text box"
+
+[node name="Box" type="ColorPickerButton" parent="Body/Settings/Fields"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+tooltip_text = "Color of the dialog text box. Lower the alpha to see the background through it."
+
+[node name="CornerLabel" type="Label" parent="Body/Settings/Fields"]
+layout_mode = 2
+text = "Corners"
+
+[node name="Corner" type="SpinBox" parent="Body/Settings/Fields"]
+layout_mode = 2
+max_value = 48.0
+suffix = "px"
+
+[node name="FontLabel" type="Label" parent="Body/Settings/Fields"]
+layout_mode = 2
+text = "Font"
+
+[node name="Font" type="EditorResourcePicker" parent="Body/Settings/Fields"]
+layout_mode = 2
+size_flags_horizontal = 3
+base_type = "Font"
+
+[node name="Buttons" type="HFlowContainer" parent="Body/Settings"]
+layout_mode = 2
+
+[node name="Save" type="Button" parent="Body/Settings/Buttons"]
+layout_mode = 2
+text = "Save"
+
+[node name="Reset" type="Button" parent="Body/Settings/Buttons"]
+layout_mode = 2
+text = "Reset"
+
+[node name="Edit" type="Button" parent="Body/Settings/Buttons"]
+layout_mode = 2
+text = "Open in the theme editor"
+
+[node name="Result" type="Label" parent="Body/Settings"]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Preview" type="TextureRect" parent="Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Stage" type="SubViewport" parent="."]
+disable_3d = true
+transparent_bg = true
+size = Vector2i(1920, 1080)
+render_target_update_mode = 4
+
+[node name="Root" type="Control" parent="Stage"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="TextureRect" parent="Stage/Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_sky")
+expand_mode = 1
+
+[node name="Panel" type="PanelContainer" parent="Stage/Root"]
+layout_mode = 1
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 760.0
+offset_bottom = 300.0
+theme_type_variation = &"VNSettingsPanel"
+
+[node name="Rows" type="VBoxContainer" parent="Stage/Root/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Tabs" type="TabBar" parent="Stage/Root/Panel/Rows"]
+layout_mode = 2
+current_tab = 1
+tab_count = 3
+tab_0/title = "Display"
+tab_1/title = "Audio"
+tab_2/title = "Text"
+
+[node name="Volume" type="HSlider" parent="Stage/Root/Panel/Rows"]
+layout_mode = 2
+value = 70.0
+
+[node name="Blips" type="CheckButton" parent="Stage/Root/Panel/Rows"]
+layout_mode = 2
+button_pressed = true
+text = "Text blips"
+
+[node name="Choices" type="VBoxContainer" parent="Stage/Root"]
+custom_minimum_size = Vector2(1100, 0)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_top = 0.359
+anchor_right = 0.5
+anchor_bottom = 0.359
+offset_left = -550.0
+offset_right = 550.0
+grow_horizontal = 2
+theme_override_constants/separation = 16
+
+[node name="First" type="Button" parent="Stage/Root/Choices"]
+custom_minimum_size = Vector2(1100, 72)
+layout_mode = 2
+theme_type_variation = &"VNChoiceButton"
+
+[node name="Text" type="RichTextLabel" parent="Stage/Root/Choices/First"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 14.0
+offset_right = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"VNChoiceText"
+bbcode_enabled = true
+text = "Tell me more."
+
+[node name="Second" type="Button" parent="Stage/Root/Choices"]
+custom_minimum_size = Vector2(1100, 72)
+layout_mode = 2
+theme_type_variation = &"VNChoiceButton"
+
+[node name="Text" type="RichTextLabel" parent="Stage/Root/Choices/Second"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 14.0
+offset_right = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"VNChoiceText"
+bbcode_enabled = true
+text = "That's enough for now."
+
+[node name="DialogUI" parent="Stage/Root" instance=ExtResource("2_dialog")]
+
+[node name="InGameButtons" parent="Stage/Root" instance=ExtResource("3_menu")]
+offset_left = -844.0
+offset_top = -80.0
+offset_right = -84.0
+offset_bottom = -30.0

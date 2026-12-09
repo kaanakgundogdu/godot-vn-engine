@@ -2,6 +2,12 @@
 class_name VNEngineUiDef
 extends Resource
 
+@export_group("Theme")
+## Look of the engine UI: dialog box, name plate, choices, menus and panels.
+## Only the parts this theme sets change, the rest comes from the engine's
+## default theme. The VN Engine tab > Look page makes one for you.
+@export var theme: Theme
+
 @export_group("Overlays")
 ## Backdrop color behind settings, load and log panels.
 @export var overlay_backdrop_color: Color = Color(0.02, 0.02, 0.04, 0.92)

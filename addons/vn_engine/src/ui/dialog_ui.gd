@@ -140,8 +140,6 @@ func _ready() -> void:
 
 	if background_box:
 		_box_style = background_box.get_theme_stylebox("panel")
-		if _box_style is StyleBoxFlat:
-			nvl_page.set_backdrop_color((_box_style as StyleBoxFlat).bg_color)
 
 	_box_top_base = background_box.offset_top
 	_name_top_base = name_row.offset_top
@@ -1212,7 +1210,7 @@ func _on_settings_changed() -> void:
 
 
 func _apply_text_scale() -> void:
-	var base: int = get_theme_default_font_size()
+	var base: int = VNEngineStoryFonts.base_size(self)
 	var size: int = VNEngineSettings.scaled_font_size(base)
 	var style: String = "%s:%s" % [VNEngineMain.settings().story_font, VNEngineHighContrast.on()]
 	if size == _applied_text_size and style == _applied_style:

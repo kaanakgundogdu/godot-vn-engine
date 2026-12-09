@@ -104,8 +104,7 @@ func _build_sections(def: VNEngineCreditsDef) -> void:
 		var role_label := Label.new()
 		role_label.text = section.role
 		role_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		role_label.theme_type_variation = &"VNSubheadingLabel"
-		role_label.add_theme_color_override("font_color", Color(0.45, 0.8, 1.0, 1.0))
+		role_label.theme_type_variation = &"VNCreditsRole"
 		content_box.add_child(role_label)
 
 		if not section.names.is_empty():
@@ -113,8 +112,7 @@ func _build_sections(def: VNEngineCreditsDef) -> void:
 			names_label.text = "\n".join(section.names)
 			names_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			names_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			names_label.add_theme_color_override("font_color", Color(0.8, 0.8, 0.85, 1.0))
-			names_label.add_theme_constant_override("line_spacing", 6)
+			names_label.theme_type_variation = &"VNCreditsNames"
 			content_box.add_child(names_label)
 
 		var spacer := Control.new()
