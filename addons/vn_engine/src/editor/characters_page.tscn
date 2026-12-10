@@ -1,0 +1,222 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/vn_engine/src/editor/characters_page.gd" id="1_page"]
+
+[node name="Characters" type="VBoxContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+script = ExtResource("1_page")
+
+[node name="Header" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Games" type="OptionButton" parent="Header"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+
+[node name="NewCharacter" type="Button" parent="Header"]
+layout_mode = 2
+text = "New character"
+
+[node name="Save" type="Button" parent="Header"]
+layout_mode = 2
+tooltip_text = "Write the changed characters to their .tres files."
+disabled = true
+text = "Save"
+
+[node name="Reload" type="Button" parent="Header"]
+layout_mode = 2
+tooltip_text = "Read the characters from disk again. Changes that are not saved are lost."
+text = "Reload"
+
+[node name="Form" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Form"]
+layout_mode = 2
+text = "New character"
+
+[node name="Fields" type="GridContainer" parent="Form"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+columns = 2
+
+[node name="IdLabel" type="Label" parent="Form/Fields"]
+layout_mode = 2
+text = "Id"
+
+[node name="Id" type="LineEdit" parent="Form/Fields"]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+placeholder_text = "used in scenarios, like mei"
+
+[node name="NameLabel" type="Label" parent="Form/Fields"]
+layout_mode = 2
+text = "Name"
+
+[node name="Name" type="LineEdit" parent="Form/Fields"]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+placeholder_text = "shown in the text box, like Mei"
+
+[node name="Space" type="Control" parent="Form/Fields"]
+layout_mode = 2
+
+[node name="Layered" type="CheckBox" parent="Form/Fields"]
+layout_mode = 2
+text = "Drawn from layers (makes a layers folder)"
+
+[node name="Problem" type="Label" parent="Form"]
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Form"]
+layout_mode = 2
+
+[node name="Create" type="Button" parent="Form/Buttons"]
+layout_mode = 2
+text = "Create"
+
+[node name="Cancel" type="Button" parent="Form/Buttons"]
+layout_mode = 2
+text = "Cancel"
+
+[node name="Body" type="HSplitContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="List" type="ItemList" parent="Body"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+
+[node name="Rest" type="HSplitContainer" parent="Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Middle" type="VBoxContainer" parent="Body/Rest"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Default" type="Label" parent="Body/Rest/Middle"]
+visible = false
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Look" type="HBoxContainer" parent="Body/Rest/Middle"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Pickers" type="VBoxContainer" parent="Body/Rest/Middle/Look"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Fields" type="GridContainer" parent="Body/Rest/Middle/Look/Pickers"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+columns = 2
+
+[node name="OutfitLabel" type="Label" parent="Body/Rest/Middle/Look/Pickers/Fields"]
+layout_mode = 2
+text = "Outfit"
+
+[node name="Outfit" type="OptionButton" parent="Body/Rest/Middle/Look/Pickers/Fields"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PoseLabel" type="Label" parent="Body/Rest/Middle/Look/Pickers/Fields"]
+layout_mode = 2
+text = "Pose"
+
+[node name="Pose" type="OptionButton" parent="Body/Rest/Middle/Look/Pickers/Fields"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ExpressionLabel" type="Label" parent="Body/Rest/Middle/Look/Pickers/Fields"]
+layout_mode = 2
+text = "Expression"
+
+[node name="Expression" type="OptionButton" parent="Body/Rest/Middle/Look/Pickers/Fields"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ShotLabel" type="Label" parent="Body/Rest/Middle/Look/Pickers/Fields"]
+layout_mode = 2
+text = "Shot"
+
+[node name="Shot" type="OptionButton" parent="Body/Rest/Middle/Look/Pickers/Fields"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ExtrasLabel" type="Label" parent="Body/Rest/Middle/Look/Pickers"]
+layout_mode = 2
+text = "Extras"
+
+[node name="Extras" type="VBoxContainer" parent="Body/Rest/Middle/Look/Pickers"]
+layout_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Body/Rest/Middle/Look/Pickers"]
+layout_mode = 2
+
+[node name="MakeDefault" type="Button" parent="Body/Rest/Middle/Look/Pickers/Buttons"]
+layout_mode = 2
+tooltip_text = "Write this look to the character's default outfit, pose, expression, shot and extras."
+text = "Make default"
+
+[node name="CopyLine" type="Button" parent="Body/Rest/Middle/Look/Pickers/Buttons"]
+layout_mode = 2
+tooltip_text = "Copy a scenario line that shows this look."
+text = "Copy line"
+
+[node name="Result" type="Label" parent="Body/Rest/Middle/Look/Pickers"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Note" type="Label" parent="Body/Rest/Middle/Look/Pickers"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Preview" type="Control" parent="Body/Rest/Middle/Look"]
+clip_contents = true
+custom_minimum_size = Vector2(360, 530)
+layout_mode = 2
+
+[node name="Checker" type="TextureRect" parent="Body/Rest/Middle/Look/Preview"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch_mode = 1
+
+[node name="Layers" type="Control" parent="Body/Rest/Middle/Look/Preview"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MissingLabel" type="Label" parent="Body/Rest/Middle"]
+layout_mode = 2
+text = "Missing"
+
+[node name="Gaps" type="ItemList" parent="Body/Rest/Middle"]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Side" type="VBoxContainer" parent="Body/Rest"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2

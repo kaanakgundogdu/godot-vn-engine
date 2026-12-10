@@ -9,6 +9,7 @@ const TRANSLATIONS_MENU := "VN Engine: Update translations"
 var _export_plugin: EditorExportPlugin
 var _main_screen: Control
 var _highlighter: VNEngineScenarioHighlighter
+var _cast_inspector: VNEngineCastInspector
 
 
 func _enter_tree() -> void:
@@ -19,6 +20,8 @@ func _enter_tree() -> void:
 	EditorInterface.get_script_editor().register_syntax_highlighter(_highlighter)
 	get_tree().node_added.connect(_on_node_added)
 	_color_scenarios.call_deferred()
+	_cast_inspector = VNEngineCastInspector.new()
+	add_inspector_plugin(_cast_inspector)
 	_main_screen = MainScreenScene.instantiate()
 	EditorInterface.get_editor_main_screen().add_child(_main_screen)
 	_make_visible(false)
@@ -33,6 +36,8 @@ func _exit_tree() -> void:
 	get_tree().node_added.disconnect(_on_node_added)
 	EditorInterface.get_script_editor().unregister_syntax_highlighter(_highlighter)
 	_highlighter = null
+	remove_inspector_plugin(_cast_inspector)
+	_cast_inspector = null
 
 
 func _has_main_screen() -> bool:

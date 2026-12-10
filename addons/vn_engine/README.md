@@ -49,6 +49,14 @@ the corners and a font, and see it on a real text box before you press
 Save. It writes a normal Theme file to `config/screens/theme.tres`, so you
 can keep editing it in Godot's theme editor.
 
+The **Characters** page lists your characters and edits them with the
+same fields as the Inspector. Pick an outfit, pose, expression, shot and
+extras to see the character, then make that look the default or copy the
+`@show` line for your scenario. Below it you see what is missing: looks
+your scenarios use that have no image, and gaps in the images you have,
+like an expression drawn for one shot but not the other. **New character**
+adds one to `config/characters/` and makes its image folder.
+
 A game is a folder with the same shape as `sample_game/`:
 
 ```

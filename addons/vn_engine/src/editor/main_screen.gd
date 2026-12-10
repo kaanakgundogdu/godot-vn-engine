@@ -4,6 +4,7 @@ extends HSplitContainer
 const PAGES := [
 	preload("res://addons/vn_engine/src/editor/game_page.tscn"),
 	preload("res://addons/vn_engine/src/editor/look_page.tscn"),
+	preload("res://addons/vn_engine/src/editor/characters_page.tscn"),
 ]
 
 @onready var _list: ItemList = $Pages
