@@ -155,7 +155,7 @@ func _layer_gaps(member: VNEngineCastMember, out: Array[Dictionary]) -> void:
 				missing.append(kind)
 		if not missing.is_empty():
 			var expected: Array = missing.map(func(kind: String) -> String: return "`%s`" % _file([face, kind + "1"]))
-			_add(out, "info", "`%s` has no %s frames, expected: %s" % [_file([face]), " and ".join(missing), ", ".join(expected)])
+			_add(out, "info", "`%s` has no %s frames (optional, named %s)" % [_file([face]), " and ".join(missing), ", ".join(expected)])
 
 
 func _part_gaps(out: Array[Dictionary], kind: String, names: PackedStringArray, pose_list: PackedStringArray, shot_list: PackedStringArray) -> void:
