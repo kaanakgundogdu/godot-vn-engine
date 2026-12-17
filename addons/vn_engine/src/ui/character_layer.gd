@@ -120,6 +120,12 @@ func move_character(id: String, position_str: String, duration: float) -> void:
 	active_sprites[key].move_to(_resolve_position(position_str), duration)
 
 
+func flip_character(id: String, flip: bool) -> void:
+	var key := id.to_lower()
+	if active_sprites.has(key):
+		active_sprites[key].set_flipped(flip)
+
+
 func _resolve_position(pos_str: String) -> float:
 	if positions.has(pos_str):
 		return positions[pos_str]
@@ -162,6 +168,8 @@ func _on_state_restored(state: VNEngineStoryState) -> void:
 		var outfit := ""
 		var pose := ""
 		var shot := ""
+		var entry := _get_db_entry(id)
+		var flip: bool = entry != null and entry.default_flip
 
 		if typeof(value) == TYPE_STRING:
 			expr = value
@@ -171,8 +179,10 @@ func _on_state_restored(state: VNEngineStoryState) -> void:
 			outfit = value.get("outfit", "")
 			pose = value.get("pose", "")
 			shot = value.get("shot", "")
+			flip = value.get("flip", flip)
 
 		show_character(id, outfit, pose, expr, shot, pos, "instant")
+		flip_character(id, flip)
 
 	var last_speaker := state.last_speaker
 	for char_id in active_sprites.keys():

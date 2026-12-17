@@ -197,12 +197,14 @@ static func _lint_command(cmd: Dictionary, script: VNEngineStoryScript, reachabl
 		"show":
 			if args == "":
 				script.diagnostics.append(VNEngineParseDiagnostic.new(VNEngineParseDiagnostic.Severity.ERROR, line_no, "'@show' expects a character id"))
+			_lint_flip(name, args, line_no, script)
 		"hide", "leave":
 			if args == "":
 				script.diagnostics.append(VNEngineParseDiagnostic.new(VNEngineParseDiagnostic.Severity.ERROR, line_no, "'@%s' expects a character id" % name))
 		"move":
 			if args == "":
 				script.diagnostics.append(VNEngineParseDiagnostic.new(VNEngineParseDiagnostic.Severity.ERROR, line_no, "'@move' expects a character id"))
+			_lint_flip(name, args, line_no, script)
 		"movie":
 			if args == "":
 				script.diagnostics.append(VNEngineParseDiagnostic.new(VNEngineParseDiagnostic.Severity.ERROR, line_no, "'@movie' expects a file name"))
@@ -243,6 +245,12 @@ static func _lint_command(cmd: Dictionary, script: VNEngineStoryScript, reachabl
 			_lint_end(args, line_no, script)
 		"shake":
 			pass
+
+
+static func _lint_flip(name: String, args: String, line_no: int, script: VNEngineStoryScript) -> void:
+	for token: String in args.split(" ", false):
+		if token.begins_with("flip=") and token.substr(5).to_lower() not in ["on", "off"]:
+			script.diagnostics.append(VNEngineParseDiagnostic.new(VNEngineParseDiagnostic.Severity.ERROR, line_no, "'@%s' flip must be on or off: '%s'" % [name, token.substr(5)]))
 
 
 static func _lint_fade_command(name: String, args: String, line_no: int, script: VNEngineStoryScript) -> void:

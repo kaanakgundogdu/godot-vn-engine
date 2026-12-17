@@ -52,10 +52,16 @@ func apply(args: String, ctx: VNEngineCommandContext) -> void:
 		extras = shown["extras"]
 	elif entry:
 		extras = Array(entry.default_extras)
-	ctx.state.characters[id] = {"expression": expression, "position": position, "outfit": outfit, "pose": pose, "shot": shot, "extras": extras}
+	var flip: bool = entry != null and entry.default_flip
+	if parsed["flip"] != "":
+		flip = parsed["flip"] == "on"
+	elif shown is Dictionary:
+		flip = shown.get("flip", flip)
+	ctx.state.characters[id] = {"expression": expression, "position": position, "outfit": outfit, "pose": pose, "shot": shot, "extras": extras, "flip": flip}
 
 	if ctx.characters:
 		ctx.characters.show_character(id, outfit, pose, expression, shot, layer_position, transition)
+		ctx.characters.flip_character(id, flip)
 
 
 static func parse_show_args(args: String) -> Dictionary:
@@ -70,6 +76,7 @@ static func parse_show_args(args: String) -> Dictionary:
 	var shot := ""
 	var position := ""
 	var transition := ""
+	var flip := ""
 
 	var i := 1
 	if i < tokens.size() and tokens[i] != "at" and tokens[i] != "with" and not tokens[i].contains("="):
@@ -92,7 +99,18 @@ static func parse_show_args(args: String) -> Dictionary:
 		elif tokens[i].begins_with("shot="):
 			shot = tokens[i].substr(5)
 			i += 1
+		elif tokens[i].begins_with("flip="):
+			flip = parse_flip(tokens[i], "CmdShow")
+			i += 1
 		else:
 			i += 1
 
-	return {"id": id, "expression": expression, "outfit": outfit, "pose": pose, "shot": shot, "position": position, "transition": transition}
+	return {"id": id, "expression": expression, "outfit": outfit, "pose": pose, "shot": shot, "position": position, "transition": transition, "flip": flip}
+
+
+static func parse_flip(token: String, source: String) -> String:
+	var flip: String = token.substr(5).to_lower()
+	if flip in ["on", "off"]:
+		return flip
+	VNEngineLog.warn(source, "'flip' must be on or off: '%s'" % flip)
+	return ""

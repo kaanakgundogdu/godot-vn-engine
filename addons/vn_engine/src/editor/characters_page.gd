@@ -27,6 +27,7 @@ var _unsaved: Array[VNEngineCastMember] = []
 @onready var _pose: OptionButton = $Body/Rest/Middle/Look/Pickers/Fields/Pose
 @onready var _expression: OptionButton = $Body/Rest/Middle/Look/Pickers/Fields/Expression
 @onready var _shot: OptionButton = $Body/Rest/Middle/Look/Pickers/Fields/Shot
+@onready var _flip: CheckBox = $Body/Rest/Middle/Look/Pickers/Fields/Flip
 @onready var _extras: VBoxContainer = $Body/Rest/Middle/Look/Pickers/Extras
 @onready var _result: Label = $Body/Rest/Middle/Look/Pickers/Result
 @onready var _layers: Control = $Body/Rest/Middle/Look/Preview/Layers
@@ -58,6 +59,7 @@ func _ready() -> void:
 	_list.item_selected.connect(_select)
 	for picker: OptionButton in [_outfit, _pose, _expression, _shot]:
 		picker.item_selected.connect(_show_look.unbind(1))
+	_flip.toggled.connect(_show_look.unbind(1))
 	$Body/Rest/Middle/Look/Pickers/Buttons/MakeDefault.pressed.connect(_make_default)
 	$Body/Rest/Middle/Look/Pickers/Buttons/CopyLine.pressed.connect(_copy_line)
 	_gaps.item_activated.connect(_open_gap)
@@ -167,6 +169,7 @@ func _select(index: int) -> void:
 	_fill(_pose, _catalog.poses, _member.default_pose)
 	_fill(_expression, _catalog.expressions, _member.default_expression)
 	_fill(_shot, _catalog.shots, _member.default_shot)
+	_flip.set_pressed_no_signal(_member.default_flip)
 	for child in _extras.get_children():
 		child.queue_free()
 	for extra in _catalog.extras:
@@ -203,6 +206,7 @@ func _chosen() -> Dictionary:
 		"expression": _expression.get_selected_metadata(),
 		"shot": _shot.get_selected_metadata(),
 		"extras": extras,
+		"flip": _flip.button_pressed,
 	}
 
 
@@ -217,6 +221,7 @@ func _show_look() -> void:
 		layer.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		layer.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		layer.mouse_filter = MOUSE_FILTER_IGNORE
+		layer.flip_h = look["flip"]
 		layer.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 		_layers.add_child(layer)
 	_note.text = _broken(look)
@@ -278,9 +283,11 @@ func _open_gap(index: int) -> void:
 		EditorInterface.select_file(source)
 
 
-func _on_property_edited(_property: String) -> void:
+func _on_property_edited(property: String) -> void:
 	if _member == null:
 		return
+	if property == "default_flip":
+		_flip.button_pressed = _member.default_flip
 	_changed()
 	if _look.visible:
 		_scan_refs()

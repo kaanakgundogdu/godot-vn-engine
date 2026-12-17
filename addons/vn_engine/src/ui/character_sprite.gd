@@ -44,12 +44,20 @@ func set_look(look: Dictionary) -> void:
 		sprite.move_child(_layers[i], -1)
 
 
+func set_flipped(flipped: bool) -> void:
+	sprite.flip_h = flipped
+	for child in sprite.get_children():
+		if child is TextureRect:
+			child.flip_h = flipped
+
+
 func _new_layer() -> TextureRect:
 	var rect := TextureRect.new()
 	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rect.expand_mode = sprite.expand_mode
 	rect.stretch_mode = sprite.stretch_mode
+	rect.flip_h = sprite.flip_h
 	sprite.add_child(rect)
 	return rect
 

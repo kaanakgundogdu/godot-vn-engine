@@ -157,6 +157,12 @@ combination: put `body_`, `outfit_`, `face_` and `extra_` images in a
 and the engine stacks them. Scenarios put extras on and off with `@wear mei
 glasses` and `@unwear mei glasses`.
 
+One set of art is enough for both directions: `@show mei happy at left
+flip=on` or `@move mei flip=on` mirrors a character (all layers and face
+frames), and `flip=off` turns them back. They stay that way until you change
+it or hide them. Set `default_flip` in the character's `.tres`, or Flip and
+Make default on the Characters page, to start mirrored.
+
 See [Config files](#config-files) for what each file does.
 
 

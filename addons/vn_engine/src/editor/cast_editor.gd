@@ -67,6 +67,7 @@ static func make_default(member: VNEngineCastMember, look: Dictionary) -> void:
 	member.default_expression = look["expression"]
 	member.default_shot = look["shot"]
 	member.default_extras = look["extras"]
+	member.default_flip = look.get("flip", false)
 
 
 static func save(member: VNEngineCastMember) -> String:
@@ -80,6 +81,8 @@ static func show_line(member: VNEngineCastMember, look: Dictionary) -> String:
 	for key in ["outfit", "pose", "shot"]:
 		if look[key] != "" and look[key] != member.get("default_" + key):
 			line += " %s=%s" % [key, look[key]]
+	if look.get("flip", member.default_flip) != member.default_flip:
+		line += " flip=" + ("on" if look["flip"] else "off")
 	var wanted: PackedStringArray = look["extras"]
 	var worn: PackedStringArray = member.default_extras
 	var put_on := PackedStringArray()

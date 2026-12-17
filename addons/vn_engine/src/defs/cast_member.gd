@@ -26,6 +26,9 @@ extends Resource
 ## Size multiplier for this character's sprites. 1.0 fits a 760x1000 box
 ## (almost full screen height). Use it when the art is drawn bigger or smaller.
 @export_range(0.25, 2.0, 0.05) var sprite_scale: float = 1.0
+## If true, this character's art is mirrored when a line does not set it.
+## Scenarios change it with "flip=on" and "flip=off" in @show and @move.
+@export var default_flip: bool = false
 ## Extra layers worn when the character first appears, like ["glasses"].
 ## Only for layered characters (a layers/ folder next to the sprites).
 ## Scenarios change them with @wear and @unwear.

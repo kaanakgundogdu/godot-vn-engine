@@ -12,6 +12,7 @@ func apply(args: String, ctx: VNEngineCommandContext) -> void:
 
 	var id := tokens[0].to_lower()
 	var position := ""
+	var flip := ""
 	var duration := 0.4
 
 	var i := 1
@@ -22,19 +23,28 @@ func apply(args: String, ctx: VNEngineCommandContext) -> void:
 		elif tokens[i] == "over" and i + 1 < tokens.size():
 			duration = tokens[i + 1].to_float()
 			i += 2
+		elif tokens[i].begins_with("flip="):
+			flip = VNEngineCmdShow.parse_flip(tokens[i], "CmdMove")
+			i += 1
 		else:
 			i += 1
 
-	if position == "":
-		VNEngineLog.warn("CmdMove", "'@move %s' expects a 'to <position>'" % id)
+	if position == "" and flip == "":
+		VNEngineLog.warn("CmdMove", "'@move %s' expects a 'to <position>' or 'flip=on|off'" % id)
 		return
 
 	if ctx.state.characters.has(id):
 		var value: Variant = ctx.state.characters[id]
+		if typeof(value) == TYPE_STRING:
+			value = {"expression": value, "position": "center"}
+			ctx.state.characters[id] = value
 		if typeof(value) == TYPE_DICTIONARY:
-			value["position"] = position
-		elif typeof(value) == TYPE_STRING:
-			ctx.state.characters[id] = {"expression": value, "position": position}
+			if position != "":
+				value["position"] = position
+			if flip != "":
+				value["flip"] = flip == "on"
 
-	if ctx.characters:
+	if ctx.characters and position != "":
 		ctx.characters.move_character(id, position, duration)
+	if ctx.characters and flip != "":
+		ctx.characters.flip_character(id, flip == "on")
