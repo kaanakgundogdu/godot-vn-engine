@@ -3,6 +3,8 @@ extends VBoxContainer
 
 signal game_picked(root: String)
 
+const MAX_EXTRA_ROWS := 5
+
 var _roots: PackedStringArray = []
 var _wanted: String = ""
 var _members: Array[VNEngineCastMember] = []
@@ -29,7 +31,7 @@ var _confirm_reload: ConfirmationDialog
 @onready var _expression: OptionButton = $Body/Rest/Middle/Look/Pickers/Fields/Expression
 @onready var _shot: OptionButton = $Body/Rest/Middle/Look/Pickers/Fields/Shot
 @onready var _flip: CheckBox = $Body/Rest/Middle/Look/Pickers/Fields/Flip
-@onready var _extras: VBoxContainer = $Body/Rest/Middle/Look/Pickers/Extras
+@onready var _extras: VBoxContainer = $Body/Rest/Middle/Look/Pickers/ExtrasScroll/Extras
 @onready var _result: Label = $Body/Rest/Middle/Look/Pickers/Result
 @onready var _layers: Control = $Body/Rest/Middle/Look/Preview/Layers
 @onready var _note: Label = $Body/Rest/Middle/Look/Pickers/Note
@@ -187,13 +189,57 @@ func _use_defaults() -> void:
 		if not extra in order:
 			order.append(extra)
 	for extra in order:
-		var box := CheckBox.new()
-		box.text = extra
-		box.button_pressed = extra in _member.default_extras
-		box.toggled.connect(_show_look.unbind(1))
-		_extras.add_child(box)
+		_extras.add_child(_extra_row(extra, extra in _member.default_extras))
 	$Body/Rest/Middle/Look/Pickers/ExtrasLabel.visible = not _catalog.extras.is_empty()
+	_fit_extras()
 	_show_look()
+
+
+func _extra_row(extra: String, worn: bool) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	var box := CheckBox.new()
+	box.text = extra
+	box.button_pressed = worn
+	box.size_flags_horizontal = SIZE_EXPAND_FILL
+	box.toggled.connect(_show_look.unbind(1))
+	row.add_child(box)
+	for step: int in [-1, 1]:
+		var arrow := Button.new()
+		arrow.flat = true
+		arrow.icon = EditorInterface.get_editor_theme().get_icon(&"MoveUp" if step < 0 else &"MoveDown", &"EditorIcons")
+		arrow.tooltip_text = "Draw it below the one above" if step < 0 else "Draw it above the one below"
+		arrow.pressed.connect(_move_extra.bind(row, step))
+		row.add_child(arrow)
+	return row
+
+
+func _extra_rows() -> Array[HBoxContainer]:
+	var rows: Array[HBoxContainer] = []
+	for row in _extras.get_children():
+		if not row.is_queued_for_deletion():
+			rows.append(row)
+	return rows
+
+
+func _move_extra(row: HBoxContainer, step: int) -> void:
+	var rows: Array[HBoxContainer] = _extra_rows()
+	var index: int = rows.find(row) + step
+	if index < 0 or index >= rows.size():
+		return
+	_extras.move_child(row, rows[index].get_index())
+	_fit_extras()
+	_show_look()
+
+
+func _fit_extras() -> void:
+	var rows: Array[HBoxContainer] = _extra_rows()
+	for i in rows.size():
+		rows[i].get_child(1).disabled = i == 0
+		rows[i].get_child(2).disabled = i == rows.size() - 1
+	var height: float = 0.0
+	for i in mini(rows.size(), MAX_EXTRA_ROWS):
+		height += rows[i].get_combined_minimum_size().y + _extras.get_theme_constant(&"separation")
+	_extras.get_parent().custom_minimum_size.y = height
 
 
 func _fill(picker: OptionButton, values: PackedStringArray, current: String) -> void:
@@ -210,8 +256,9 @@ func _fill(picker: OptionButton, values: PackedStringArray, current: String) -> 
 
 func _chosen() -> Dictionary:
 	var extras := PackedStringArray()
-	for box: CheckBox in _extras.get_children():
-		if box.button_pressed and not box.is_queued_for_deletion():
+	for row in _extra_rows():
+		var box: CheckBox = row.get_child(0)
+		if box.button_pressed:
 			extras.append(box.text)
 	return {
 		"outfit": _outfit.get_selected_metadata(),

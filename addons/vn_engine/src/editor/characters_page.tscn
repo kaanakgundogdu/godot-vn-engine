@@ -169,8 +169,14 @@ text = "On"
 layout_mode = 2
 text = "Extras"
 
-[node name="Extras" type="VBoxContainer" parent="Body/Rest/Middle/Look/Pickers"]
+[node name="ExtrasScroll" type="ScrollContainer" parent="Body/Rest/Middle/Look/Pickers"]
 layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Extras" type="VBoxContainer" parent="Body/Rest/Middle/Look/Pickers/ExtrasScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Extras are drawn in this order, the last one on top. Use the arrows to change it, then Make default to keep it."
 
 [node name="Buttons" type="HBoxContainer" parent="Body/Rest/Middle/Look/Pickers"]
 layout_mode = 2
