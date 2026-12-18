@@ -40,6 +40,23 @@ func _exit_tree() -> void:
 	_cast_inspector = null
 
 
+func _get_unsaved_status(for_scene: String) -> String:
+	var page: Node = _characters_page()
+	if for_scene != "" or page == null or page.unsaved_names().is_empty():
+		return ""
+	return "VN Engine: %s not saved on the Characters page. Save before closing?" % ", ".join(page.unsaved_names())
+
+
+func _save_external_data() -> void:
+	var page: Node = _characters_page()
+	if page != null and not page.unsaved_names().is_empty():
+		page.save_all()
+
+
+func _characters_page() -> Node:
+	return _main_screen.find_child("Characters", true, false) if _main_screen != null else null
+
+
 func _has_main_screen() -> bool:
 	return true
 

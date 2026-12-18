@@ -13,6 +13,7 @@ var _entry: VNEngineAssetMapEntry
 var _refs: Array = []
 var _inspector: EditorInspector
 var _unsaved: Array[VNEngineCastMember] = []
+var _confirm_reload: ConfirmationDialog
 
 @onready var _games: OptionButton = $Header/Games
 @onready var _form: Control = $Form
@@ -51,8 +52,12 @@ func _ready() -> void:
 	_inspector.property_edited.connect(_on_property_edited)
 	_games.item_selected.connect(_load_game.unbind(1))
 	$Header/NewCharacter.pressed.connect(_open_form)
-	_save.pressed.connect(_save_all)
-	$Header/Reload.pressed.connect(_reload)
+	_save.pressed.connect(save_all)
+	_confirm_reload = ConfirmationDialog.new()
+	_confirm_reload.ok_button_text = "Lose changes"
+	_confirm_reload.confirmed.connect(_reload)
+	add_child(_confirm_reload)
+	$Header/Reload.pressed.connect(_ask_reload)
 	_id.text_changed.connect(_validate.unbind(1))
 	$Form/Buttons/Create.pressed.connect(_create)
 	$Form/Buttons/Cancel.pressed.connect(_close_form)
@@ -165,6 +170,11 @@ func _select(index: int) -> void:
 	if not _look.visible:
 		return
 	_catalog = VNEngineSpriteCatalog.scan(_entry, _member.id)
+	_use_defaults()
+	_check()
+
+
+func _use_defaults() -> void:
 	_fill(_outfit, _catalog.outfits, _member.default_outfit)
 	_fill(_pose, _catalog.poses, _member.default_pose)
 	_fill(_expression, _catalog.expressions, _member.default_expression)
@@ -172,7 +182,11 @@ func _select(index: int) -> void:
 	_flip.set_pressed_no_signal(_member.default_flip)
 	for child in _extras.get_children():
 		child.queue_free()
+	var order: Array = Array(_member.default_extras).filter(func(extra: String) -> bool: return extra in _catalog.extras)
 	for extra in _catalog.extras:
+		if not extra in order:
+			order.append(extra)
+	for extra in order:
 		var box := CheckBox.new()
 		box.text = extra
 		box.button_pressed = extra in _member.default_extras
@@ -180,7 +194,6 @@ func _select(index: int) -> void:
 		_extras.add_child(box)
 	$Body/Rest/Middle/Look/Pickers/ExtrasLabel.visible = not _catalog.extras.is_empty()
 	_show_look()
-	_check()
 
 
 func _fill(picker: OptionButton, values: PackedStringArray, current: String) -> void:
@@ -286,10 +299,10 @@ func _open_gap(index: int) -> void:
 func _on_property_edited(property: String) -> void:
 	if _member == null:
 		return
-	if property == "default_flip":
-		_flip.button_pressed = _member.default_flip
 	_changed()
 	if _look.visible:
+		if property.begins_with("default_"):
+			_use_defaults()
 		_scan_refs()
 		_check()
 
@@ -297,8 +310,20 @@ func _on_property_edited(property: String) -> void:
 func _changed() -> void:
 	if not _member in _unsaved:
 		_unsaved.append(_member)
-	_save.disabled = false
+	_update_save()
 	_label(_members.find(_member))
+
+
+func _update_save() -> void:
+	_save.disabled = _unsaved.is_empty()
+	_save.text = "Save" if _unsaved.is_empty() else "Save (%d)" % _unsaved.size()
+
+
+func unsaved_names() -> PackedStringArray:
+	var names := PackedStringArray()
+	for member in _unsaved:
+		names.append(member.display_name if member.display_name != "" else member.id)
+	return names
 
 
 func _make_default() -> void:
@@ -310,23 +335,31 @@ func _make_default() -> void:
 	_result.text = "This is now the default look of %s. Press Save to keep it." % _member.id
 
 
-func _save_all() -> void:
+func save_all() -> void:
 	for member in _unsaved:
 		var error: String = VNEngineCastEditor.save(member)
 		if error != "":
 			_result.text = error
 			return
 	_unsaved.clear()
-	_save.disabled = true
+	_update_save()
 	for i in _members.size():
 		_label(i)
 	_result.text = "Saved."
 
 
+func _ask_reload() -> void:
+	if _unsaved.is_empty():
+		_reload()
+		return
+	_confirm_reload.dialog_text = "%s %s changes that are not saved. Read the characters from disk again and lose them?" % [", ".join(unsaved_names()), "has" if _unsaved.size() == 1 else "have"]
+	_confirm_reload.popup_centered()
+
+
 func _reload() -> void:
 	var id: String = _member.id if _member != null else ""
 	_unsaved.clear()
-	_save.disabled = true
+	_update_save()
 	_inspector.edit(null)
 	for member in _members:
 		ResourceLoader.load(member.resource_path, "", ResourceLoader.CACHE_MODE_REPLACE)
