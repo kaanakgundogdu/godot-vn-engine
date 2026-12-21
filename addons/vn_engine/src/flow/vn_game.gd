@@ -137,6 +137,36 @@ func start_new_game(chapter_id: String = "") -> void:
 	goto_chapter(target)
 
 
+func start_warp(file: String, line: int) -> bool:
+	if not _has_main() or manifest == null:
+		return false
+	var chapter: VNEngineChapterDef = null
+	for candidate in manifest.chapters:
+		if candidate != null and candidate.script_path == file:
+			chapter = candidate
+	if chapter == null:
+		VNEngineLog.warn("Game", "Play from here: '%s' is not a chapter of this game" % file)
+		return false
+	var script: VNEngineStoryScript = VNEngineScenarioLoader.load_script(file, get_flag_list())
+	if script.nodes.is_empty():
+		return false
+
+	var state: VNEngineStoryState = VNEngineStoryState.new()
+	state.chapter_id = chapter.id
+	if chapter.bgm != "":
+		state.audio["music"] = chapter.bgm
+	seed_flags(state)
+	var cast_path: String = VNEnginePaths.cast_file()
+	var cast: VNEngineCast = load(cast_path) as VNEngineCast if ResourceLoader.exists(cast_path) else null
+	VNEngineStoryWarp.build_state(script, VNEngineStoryWarp.target_index(script, line), state, cast)
+
+	pending_load_slot = -1
+	pending_flow_snapshot = state.to_dict(false)
+	_set_state(AppState.CHAPTER)
+	_resume_stage_via_loading(chapter)
+	return true
+
+
 func load_slot(slot_id: int) -> void:
 	if not _has_main():
 		return

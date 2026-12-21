@@ -19,8 +19,9 @@ func apply(args: String, ctx: VNEngineCommandContext) -> void:
 	var transition: String = parsed["transition"]
 
 	var entry: VNEngineCastMember = null
-	if ctx.characters and ctx.characters.cast:
-		entry = ctx.characters.cast.get_entry(id)
+	var cast: VNEngineCast = ctx.characters.cast if ctx.characters else ctx.cast
+	if cast:
+		entry = cast.get_entry(id)
 
 	if expression == "" and entry:
 		expression = entry.default_expression

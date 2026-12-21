@@ -8,6 +8,7 @@ signal returned_to_title
 signal quit_requested
 
 const DEV_OVERLAY_SCENE := "res://addons/vn_engine/src/ui/scenes/dev_overlay.tscn"
+const VARIABLES_PANEL_SCENE: PackedScene = preload("res://addons/vn_engine/src/ui/scenes/variables_panel.tscn")
 const TRANSITION_SHADER: Shader = preload("res://addons/vn_engine/src/shaders/transition.gdshader")
 const CARD_OVERLAY_SCENE: PackedScene = preload("res://addons/vn_engine/src/ui/scenes/card_overlay.tscn")
 const AUDIO_SYSTEM_SCENE: PackedScene = preload("res://addons/vn_engine/src/systems/scenes/audio_system.tscn")
@@ -39,6 +40,7 @@ const SAVE_TOAST_SCRIPT: GDScript = preload("res://addons/vn_engine/src/ui/save_
 var screen_stack: VNEngineScreenStack
 var overlay_stack: VNEngineOverlayStack
 var dev_overlay: Control = null
+var variables_panel: VNEngineVariablesPanel = null
 
 @onready var screen_layer: CanvasLayer = $ScreenLayer
 @onready var overlay_layer: CanvasLayer = $OverlayLayer
@@ -231,6 +233,10 @@ func _ready() -> void:
 		dev_overlay = dev_overlay_scene.instantiate()
 		dev_overlay.visible = false
 		system_layer.add_child(dev_overlay)
+	if OS.has_feature("editor"):
+		variables_panel = VARIABLES_PANEL_SCENE.instantiate()
+		variables_panel.visible = false
+		system_layer.add_child(variables_panel)
 	_game.start_engine()
 	_game.return_to_title_on_finish = return_to_title_on_finish
 	_game.chapter_finished.connect(chapter_finished.emit)
@@ -250,6 +256,10 @@ func _ready() -> void:
 	screen_stack = VNEngineScreenStack.new(screen_layer, screen_fader, ui.screens, _engine_theme)
 	overlay_stack = VNEngineOverlayStack.new(overlay_layer, screen_stack, ui.overlays, _engine_theme)
 	screen_stack.before_swap = overlay_stack.close_all
+
+	var warp: Dictionary = VNEngineStoryWarp.take_request()
+	if not warp.is_empty() and _game.start_warp(str(warp.get("file", "")), int(warp.get("line", 1))):
+		return
 
 	match start_mode:
 		"chapter":
@@ -278,6 +288,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
 		if dev_overlay != null:
 			dev_overlay.visible = not dev_overlay.visible
+			get_viewport().set_input_as_handled()
+		return
+
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F4:
+		if variables_panel != null:
+			variables_panel.visible = not variables_panel.visible
 			get_viewport().set_input_as_handled()
 		return
 
@@ -337,7 +353,11 @@ static func instance() -> VNEngineMain:
 
 
 static func input_locked() -> bool:
-	return _current != null and _current.screen_stack != null and _current.screen_stack.is_transitioning()
+	if _current == null or _current.screen_stack == null:
+		return false
+	if _current.variables_panel != null and _current.variables_panel.visible:
+		return true
+	return _current.screen_stack.is_transitioning()
 
 
 static func saves() -> VNEngineSaveSystem:

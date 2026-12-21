@@ -16,3 +16,4 @@ var weather: VNEngineWeatherSystem
 var dialog_ui: VNEngineDialogUI
 
 var assets: VNEngineAssetResolver
+var cast: VNEngineCast

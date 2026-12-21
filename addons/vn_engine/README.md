@@ -163,6 +163,15 @@ frames), and `flip=off` turns them back. They stay that way until you change
 it or hide them. Set `default_flip` in the character's `.tres`, or Flip and
 Make default on the Characters page, to start mirrored.
 
+To test a scene without playing up to it, open a chapter's scenario file in
+the script editor, put the cursor on a line and press Ctrl+Alt+P (or Project >
+Tools > "VN Engine: Play from here"). The game starts at that line with the
+background, characters, music and weather of that scene, and flags at their
+default values. You can change the key in Editor Settings > VN Engine > Play
+From Here (turn on Advanced Settings to see it). In a game run from the
+editor, F4 opens a Variables panel where you change flags while you play, to
+try the other side of an `@if`.
+
 See [Config files](#config-files) for what each file does.
 
 

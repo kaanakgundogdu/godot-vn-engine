@@ -5,6 +5,7 @@ const VNEngineExportPluginScript := preload("res://addons/vn_engine/src/editor/v
 const MainScreenScene := preload("res://addons/vn_engine/src/editor/main_screen.tscn")
 const ICON := preload("res://addons/vn_engine/src/icons/vn_engine_main.png")
 const TRANSLATIONS_MENU := "VN Engine: Update translations"
+const PLAY_FROM_HERE_MENU := "VN Engine: Play from here"
 
 var _export_plugin: EditorExportPlugin
 var _main_screen: Control
@@ -16,6 +17,8 @@ func _enter_tree() -> void:
 	_export_plugin = VNEngineExportPluginScript.new()
 	add_export_plugin(_export_plugin)
 	add_tool_menu_item(TRANSLATIONS_MENU, _update_translations)
+	VNEnginePlayFromHere.add_setting()
+	add_tool_menu_item(PLAY_FROM_HERE_MENU, VNEnginePlayFromHere.run)
 	_highlighter = VNEngineScenarioHighlighter.new()
 	EditorInterface.get_script_editor().register_syntax_highlighter(_highlighter)
 	get_tree().node_added.connect(_on_node_added)
@@ -29,6 +32,7 @@ func _enter_tree() -> void:
 
 func _exit_tree() -> void:
 	remove_tool_menu_item(TRANSLATIONS_MENU)
+	remove_tool_menu_item(PLAY_FROM_HERE_MENU)
 	remove_export_plugin(_export_plugin)
 	_export_plugin = null
 	_main_screen.queue_free()
@@ -38,6 +42,12 @@ func _exit_tree() -> void:
 	_highlighter = null
 	remove_inspector_plugin(_cast_inspector)
 	_cast_inspector = null
+
+
+func _input(event: InputEvent) -> void:
+	if VNEnginePlayFromHere.is_shortcut(event) and VNEnginePlayFromHere.scenario_open():
+		get_viewport().set_input_as_handled()
+		VNEnginePlayFromHere.run()
 
 
 func _get_unsaved_status(for_scene: String) -> String:

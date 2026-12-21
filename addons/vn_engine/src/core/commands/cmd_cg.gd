@@ -28,7 +28,8 @@ func apply(args: String, ctx: VNEngineCommandContext) -> void:
 	if i < tokens.size() and tokens[i].is_valid_float():
 		duration = tokens[i].to_float()
 
-	VNEngineMain.save_data().unlock_cg(cg_id)
+	if ctx.runner:
+		VNEngineMain.save_data().unlock_cg(cg_id)
 	ctx.state.cg = cg_id
 	ctx.state.bg_view = {}
 

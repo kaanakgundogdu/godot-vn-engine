@@ -13,7 +13,7 @@ func apply(args: String, ctx: VNEngineCommandContext) -> void:
 		ctx.state.audio.erase("music")
 	else:
 		ctx.state.audio["music"] = value
-		if value != "":
+		if value != "" and ctx.runner:
 			VNEngineMain.save_data().unlock_music(value)
 
 	if ctx.audio:

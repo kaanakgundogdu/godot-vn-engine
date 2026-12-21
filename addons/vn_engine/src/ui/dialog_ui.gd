@@ -1189,6 +1189,12 @@ func _notification(what: int) -> void:
 		if _nvl_on:
 			_sync_nvl_page()
 		return
+	redraw_line()
+
+
+func redraw_line() -> void:
+	if _shown_node == null or _shown_node != runner.get_current_node():
+		return
 	runner.refresh_text()
 	_relocalizing = true
 	_on_dialog_started(_shown_node)

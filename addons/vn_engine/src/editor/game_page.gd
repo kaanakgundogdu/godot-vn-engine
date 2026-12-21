@@ -96,21 +96,14 @@ func _show_game(index: int) -> void:
 	else:
 		var flags: int = manifest.flags.flags.size() if manifest.flags != null else 0
 		_counts.text = "Chapters: %d     Characters: %d     Flags: %d     Endings: %d" % [manifest.chapters.size(), characters, flags, manifest.endings.size()]
-	var scene: String = _play_scene(root)
+	var scene: String = VNEnginePlayFromHere.play_scene(root)
 	_run.disabled = scene == ""
 	_run.tooltip_text = scene if scene != "" else "No scene in %s has content_root = \"%s\"." % [root, root]
 	_result.text = ""
 
 
-func _play_scene(root: String) -> String:
-	for file_name in DirAccess.get_files_at(root):
-		if file_name.get_extension() == "tscn" and FileAccess.get_file_as_string(root + file_name).contains("content_root = \"%s\"" % root):
-			return root + file_name
-	return ""
-
-
 func _run_game() -> void:
-	EditorInterface.play_custom_scene(_play_scene(_selected_root()))
+	EditorInterface.play_custom_scene(VNEnginePlayFromHere.play_scene(_selected_root()))
 
 
 func _open_manifest() -> void:
