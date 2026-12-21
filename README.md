@@ -15,7 +15,7 @@ auto and skip, rollback, gallery, endings, flowchart and credits.
 The plugin doesn't change your project. No autoloads, no project settings,
 no main scene change.
 
-The screenshots are from my demo game, its art isn't part of the addon.
+The screenshots are from my demo game, its art isn't part of the addon. Backgrounds: "Cozy Cottage" by vanilleblooms (CC BY 4.0). Character: "Free Female Character" by Odyssey Creations.
 
 ## What you get
 
