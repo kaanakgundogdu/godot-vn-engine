@@ -31,8 +31,6 @@ NVL mode for full screen text. Choices can be locked with a hint.
 
 <p align="left"><img src="readme_files/images/game_nvl.jpg" width="800" alt="NVL page with choices"></p>
 
-<p align="left"><img src="readme_files/images/mouth_and_blink.gif" width="640" alt="character talking and blinking"></p>
-
 ## The VN Engine tab
 
 The tab makes a new game and runs it. On the Characters page you can see
