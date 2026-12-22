@@ -98,12 +98,10 @@ func exit(transition: String) -> void:
 
 func focus() -> void:
 	_tint_to(Color.WHITE)
-	z_index = 1
 
 
 func unfocus() -> void:
 	_tint_to(Color(0.5, 0.5, 0.5, 1.0))
-	z_index = 0
 
 
 func _tint_to(color: Color) -> void:

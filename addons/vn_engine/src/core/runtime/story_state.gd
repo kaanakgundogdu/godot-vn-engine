@@ -91,7 +91,7 @@ func from_dict(data: Dictionary) -> void:
 	var new_bg_view: Dictionary = data.get("bg_view", {})
 	bg_view = new_bg_view.duplicate(true)
 	var new_weather: Dictionary = data.get("weather", {})
-	weather = new_weather.duplicate(true)
+	weather = {"front": new_weather.duplicate(true)} if new_weather.has("type") else new_weather.duplicate(true)
 	var new_text_fx: Dictionary = data.get("text_fx", {})
 	text_fx = new_text_fx.duplicate(true)
 

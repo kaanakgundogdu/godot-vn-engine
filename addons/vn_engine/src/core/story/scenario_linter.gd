@@ -349,6 +349,9 @@ static func _lint_weather(args: String, line_no: int, script: VNEngineStoryScrip
 			var number: String = token.substr(5)
 			if not number.is_valid_float() or number.to_float() < 0.0:
 				script.diagnostics.append(VNEngineParseDiagnostic.new(VNEngineParseDiagnostic.Severity.ERROR, line_no, "'@weather' fade must be a number >= 0: '%s'" % number))
+		elif token.begins_with("at="):
+			if not VNEngineWeatherSystem.LAYERS.has(token.substr(3).to_lower()):
+				script.diagnostics.append(VNEngineParseDiagnostic.new(VNEngineParseDiagnostic.Severity.ERROR, line_no, "'@weather' at must be behind, front or top: '%s'" % token.substr(3)))
 		elif token.contains("="):
 			script.diagnostics.append(VNEngineParseDiagnostic.new(VNEngineParseDiagnostic.Severity.WARNING, line_no, "'@weather' has an unknown parameter: '%s'" % token))
 		else:

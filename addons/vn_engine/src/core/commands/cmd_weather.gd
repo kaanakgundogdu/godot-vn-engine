@@ -19,6 +19,7 @@ func apply(args: String, ctx: VNEngineCommandContext) -> void:
 
 	var strength := 0.6
 	var fade := 1.0
+	var at := ""
 	for i in range(1, tokens.size()):
 		var token := tokens[i]
 		if token.begins_with("strength="):
@@ -29,13 +30,23 @@ func apply(args: String, ctx: VNEngineCommandContext) -> void:
 			var number := token.substr(5)
 			if number.is_valid_float():
 				fade = maxf(number.to_float(), 0.0)
+		elif token.begins_with("at="):
+			at = token.substr(3).to_lower()
+			if not VNEngineWeatherSystem.LAYERS.has(at):
+				VNEngineLog.warn("CmdWeather", "Unknown place: '%s', it is behind, front or top" % token.substr(3))
+				return
 
 	if type == "stop":
-		ctx.state.weather = {}
+		if at == "":
+			ctx.state.weather = {}
+		else:
+			ctx.state.weather.erase(at)
 		if ctx.weather:
-			ctx.weather.stop(fade)
+			ctx.weather.stop(fade, at)
 		return
 
-	ctx.state.weather = {"type": type, "strength": strength}
+	if at == "":
+		at = "front"
+	ctx.state.weather[at] = {"type": type, "strength": strength}
 	if ctx.weather:
-		ctx.weather.set_weather(type, strength, fade)
+		ctx.weather.set_weather(type, strength, fade, at)

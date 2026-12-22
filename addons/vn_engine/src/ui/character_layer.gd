@@ -14,6 +14,8 @@ extends Control
 
 var active_sprites: Dictionary = {}
 
+var _speaker: String = ""
+
 
 func _ready() -> void:
 	if cast == null:
@@ -63,6 +65,7 @@ func show_character(id: String, outfit: String, pose: String, expression: String
 	var sprite := sprite_scene.instantiate() as VNEngineCharacterSprite
 	add_child(sprite)
 	active_sprites[key] = sprite
+	_order_sprites()
 	sprite.configure_face(entry)
 
 	sprite.set_look(_look(key, out, ps, expr, sh))
@@ -111,6 +114,8 @@ func hide_character(id: String, transition: String) -> void:
 	var sprite: VNEngineCharacterSprite = active_sprites[key]
 	sprite.exit(transition)
 	active_sprites.erase(key)
+	if _speaker == key:
+		_speaker = ""
 
 
 func move_character(id: String, position_str: String, duration: float) -> void:
@@ -147,18 +152,32 @@ func _on_dialog_started(node: VNEngineStoryNode) -> void:
 		return
 	if not active_sprites.has(speaker):
 		return
+	_focus(speaker)
 
+
+func _focus(speaker: String) -> void:
+	_speaker = speaker
 	for char_id in active_sprites.keys():
 		if char_id == speaker:
 			active_sprites[char_id].focus()
 		else:
 			active_sprites[char_id].unfocus()
+	_order_sprites()
+
+
+func _order_sprites() -> void:
+	for char_id in active_sprites.keys():
+		if char_id != _speaker:
+			move_child(active_sprites[char_id], -1)
+	if active_sprites.has(_speaker):
+		move_child(active_sprites[_speaker], -1)
 
 
 func _on_state_restored(state: VNEngineStoryState) -> void:
 	for char_id in active_sprites.keys():
 		active_sprites[char_id].queue_free()
 	active_sprites.clear()
+	_speaker = ""
 
 	for id in state.characters.keys():
 		var value: Variant = state.characters[id]
@@ -184,9 +203,4 @@ func _on_state_restored(state: VNEngineStoryState) -> void:
 		show_character(id, outfit, pose, expr, shot, pos, "instant")
 		flip_character(id, flip)
 
-	var last_speaker := state.last_speaker
-	for char_id in active_sprites.keys():
-		if char_id == last_speaker:
-			active_sprites[char_id].focus()
-		else:
-			active_sprites[char_id].unfocus()
+	_focus(state.last_speaker)

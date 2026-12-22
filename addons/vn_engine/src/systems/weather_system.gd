@@ -5,51 +5,99 @@ const FOG_SHADER: Shader = preload("res://addons/vn_engine/src/shaders/fog.gdsha
 const RAIN_COUNT := 500
 const SNOW_COUNT := 220
 
+const LAYERS: PackedStringArray = ["behind", "front", "top"]
+
 @export var runner: VNEngineStoryRunner
 
-var current_type: String = ""
-var current_strength: float = 0.0
-
-var _current: CanvasItem
-var _fade_in: Tween
+var _layers: Dictionary = {}
 var _rain_texture: ImageTexture
 var _snow_texture: ImageTexture
+
+
+class Layer:
+	var holder: Node2D
+	var item: CanvasItem
+	var type: String = ""
+	var strength: float = 0.0
+	var fade_in: Tween
 
 
 func _ready() -> void:
 	if runner:
 		runner.state_restored.connect(_on_state_restored)
 		runner.register_manager(self)
+	VNEngineMain.settings().changed.connect(_update_top)
 
 
-func set_weather(type: String, strength: float, fade: float) -> void:
-	if type == current_type and is_equal_approx(strength, current_strength):
+func type_at(at: String) -> String:
+	return _layers[at].type if _layers.has(at) else ""
+
+
+func strength_at(at: String) -> float:
+	return _layers[at].strength if _layers.has(at) else 0.0
+
+
+func set_weather(type: String, strength: float, fade: float, at: String = "front") -> void:
+	var layer: Layer = _layer(at)
+	if type == layer.type and is_equal_approx(strength, layer.strength):
 		return
-	var same_fog: bool = type == "fog" and type == current_type
-	current_strength = strength
+	var same_fog: bool = type == "fog" and type == layer.type
+	layer.strength = strength
 	if same_fog:
-		_tween_fog(strength, fade)
+		_tween_fog(layer.item, strength, fade)
 		return
-	_drop_current(fade)
-	current_type = type
-	_current = _build(type, strength)
-	add_child(_current)
+	_drop(layer, fade)
+	layer.type = type
+	layer.item = _build(type, strength)
+	layer.holder.add_child(layer.item)
 	if fade <= 0.0:
 		return
-	_current.modulate.a = 0.0
-	_fade_in = _current.create_tween()
-	_fade_in.tween_property(_current, "modulate:a", 1.0, fade)
+	layer.item.modulate.a = 0.0
+	layer.fade_in = layer.item.create_tween()
+	layer.fade_in.tween_property(layer.item, "modulate:a", 1.0, fade)
 
 
-func stop(fade: float) -> void:
-	_drop_current(fade)
-	current_type = ""
-	current_strength = 0.0
+func stop(fade: float, at: String = "") -> void:
+	for id: String in _layers:
+		if at != "" and id != at:
+			continue
+		var layer: Layer = _layers[id]
+		_drop(layer, fade)
+		layer.type = ""
+		layer.strength = 0.0
 
 
-func _drop_current(fade: float) -> void:
-	var old: CanvasItem = _current
-	_current = null
+func _layer(at: String) -> Layer:
+	if not _layers.has(at):
+		var layer := Layer.new()
+		layer.holder = _make_holder(at)
+		_layers[at] = layer
+		_update_top()
+	return _layers[at]
+
+
+func _make_holder(at: String) -> Node2D:
+	if at == "front":
+		return self
+	var holder := Node2D.new()
+	holder.name = "Weather" + at.capitalize()
+	if at == "behind":
+		var characters: Node = runner.ctx.characters
+		characters.add_sibling(holder)
+		characters.get_parent().move_child(holder, characters.get_index())
+	else:
+		runner.ctx.dialog_ui.add_sibling(holder)
+	return holder
+
+
+func _update_top() -> void:
+	if _layers.has("top"):
+		_layers["top"].holder.visible = not VNEngineHighContrast.on()
+
+
+func _drop(layer: Layer, fade: float) -> void:
+	var old: CanvasItem = layer.item
+	layer.item = null
 	if old == null:
 		return
 	if fade <= 0.0:
@@ -60,8 +108,8 @@ func _drop_current(fade: float) -> void:
 	tween.tween_callback(old.queue_free)
 
 
-func _tween_fog(strength: float, fade: float) -> void:
-	var rect: ColorRect = _current as ColorRect
+func _tween_fog(fog: CanvasItem, strength: float, fade: float) -> void:
+	var rect: ColorRect = fog as ColorRect
 	var material: ShaderMaterial = rect.material as ShaderMaterial
 	if fade <= 0.0:
 		material.set_shader_parameter("strength", strength)
@@ -71,26 +119,28 @@ func _tween_fog(strength: float, fade: float) -> void:
 
 
 func _on_state_restored(state: VNEngineStoryState) -> void:
-	var data: Dictionary = state.weather
+	for at in LAYERS:
+		_restore(at, state.weather.get(at, {}))
+
+
+func _restore(at: String, data: Dictionary) -> void:
 	var type: String = data.get("type", "")
 	var strength: float = data.get("strength", 0.6)
-	if type == "":
-		for child: Node in get_children():
-			child.queue_free()
-		_current = null
-		current_type = ""
-		current_strength = 0.0
+	if type == "" and not _layers.has(at):
 		return
-	if _current != null and type == current_type and is_equal_approx(strength, current_strength):
-		if _fade_in and _fade_in.is_valid():
-			_fade_in.kill()
-		_current.modulate.a = 1.0
+	var layer: Layer = _layer(at)
+	if layer.item != null and type == layer.type and is_equal_approx(strength, layer.strength):
+		if layer.fade_in and layer.fade_in.is_valid():
+			layer.fade_in.kill()
+		layer.item.modulate.a = 1.0
 		return
-	for child: Node in get_children():
+	for child: Node in layer.holder.get_children():
 		child.queue_free()
-	_current = null
-	current_type = ""
-	set_weather(type, strength, 0.0)
+	layer.item = null
+	layer.type = ""
+	layer.strength = 0.0
+	if type != "":
+		set_weather(type, strength, 0.0, at)
 
 
 func _build(type: String, strength: float) -> CanvasItem:
