@@ -44,6 +44,7 @@ func _ready() -> void:
 
 	if runner:
 		runner.choices_requested.connect(_on_choices_requested)
+		runner.choices_cleared.connect(_on_choices_cleared)
 		runner.state_restored.connect(_on_state_restored)
 
 	_choice_timer = Timer.new()
@@ -122,6 +123,12 @@ func _on_settings_changed() -> void:
 
 
 func _on_state_restored(_state: VNEngineStoryState) -> void:
+	hide()
+	_clear_buttons()
+
+
+func _on_choices_cleared() -> void:
+	_build_id += 1
 	hide()
 	_clear_buttons()
 
@@ -248,6 +255,8 @@ func _on_choices_requested(choices: Array[VNEngineChoiceOption]) -> void:
 		return
 
 	await get_tree().process_frame
+	if build_id != _build_id:
+		return
 	for label in created_labels:
 		var btn := label.get_parent() as Button
 		if btn:

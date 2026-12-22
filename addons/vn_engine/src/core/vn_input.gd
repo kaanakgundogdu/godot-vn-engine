@@ -117,7 +117,7 @@ static func is_bindable(event: InputEvent) -> bool:
 		if not key_event.pressed or key_event.echo:
 			return false
 		var keycode: Key = key_event.physical_keycode if key_event.physical_keycode != 0 else key_event.keycode
-		return keycode != KEY_ESCAPE and keycode != KEY_F3 and keycode != KEY_F4
+		return keycode != KEY_ESCAPE and keycode != KEY_F3 and keycode != KEY_F4 and keycode != KEY_F6
 	if event is InputEventMouseButton:
 		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
 		return mouse_event.pressed and mouse_event.button_index != MOUSE_BUTTON_LEFT

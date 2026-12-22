@@ -75,6 +75,8 @@ func _build_text() -> String:
 	lines.append("Line: %s" % line_text)
 	lines.append("Content root: %s" % VNEnginePaths.content_root())
 	lines.append("Flags: %s" % flags_text)
+	if OS.has_feature("editor") and stage != null:
+		lines.append("F6: open this line in the editor. Saving the file reloads it.")
 
 	return "\n".join(lines)
 

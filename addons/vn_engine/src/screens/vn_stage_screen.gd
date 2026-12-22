@@ -5,6 +5,8 @@ extends VNEngineScreen
 @onready var story_runner: VNEngineStoryRunner = $StoryRunner
 @onready var in_game_buttons: VNEngineInGameButtons = $CanvasLayer/InGameButtons
 
+var live_edit: VNEngineLiveEdit = null
+
 
 func _ready() -> void:
 	VNEngineMain.instance().persistent_audio.attach_runner(story_runner)
@@ -27,6 +29,11 @@ func _ready() -> void:
 	story_runner.choices_requested.connect(_on_choices_requested)
 
 	story_runner.parse_diagnostics_ready.connect(_on_parse_diagnostics_ready)
+
+	if OS.has_feature("editor"):
+		live_edit = VNEngineLiveEdit.new()
+		live_edit.runner = story_runner
+		add_child(live_edit)
 
 
 func screen_id() -> StringName:

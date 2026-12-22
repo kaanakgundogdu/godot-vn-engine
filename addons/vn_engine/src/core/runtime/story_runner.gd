@@ -4,6 +4,7 @@ class_name VNEngineStoryRunner
 
 signal dialog_started(node: VNEngineStoryNode)
 signal choices_requested(choices: Array[VNEngineChoiceOption])
+signal choices_cleared
 signal story_ended()
 signal state_restored(state: VNEngineStoryState)
 signal text_mode_changed(mode: String)
@@ -525,6 +526,53 @@ func start_from_snapshot(data: Dictionary) -> void:
 		VNEngineLog.warn("StoryRunner", "Flow node not found (id: %s), starting from the beginning -> %s" % [state.current_node_id, state.current_file])
 		start_index = 0
 	play_node(start_index)
+
+func can_hot_reload() -> bool:
+	return script_res != null and get_current_node() != null and not _ended and not _advancing and not is_input_locked and not bus.has_pending_block()
+
+func hot_reload(fresh: VNEngineStoryScript) -> void:
+	var old_node: VNEngineStoryNode = get_current_node()
+	var index: int = VNEngineLiveEdit.anchor_index(old_node, fresh)
+	var node: VNEngineStoryNode = fresh.nodes[index]
+	script_res = fresh
+	ctx.script_res = fresh
+	_source_texts.clear()
+	_line_paged = false
+	pending_choice_timer = {}
+	choices_cleared.emit()
+	if old_node != null and (node.text != old_node.text or node.speaker_id != old_node.speaker_id):
+		_step_back_to(node)
+	if node.text == "" and node.choices.is_empty():
+		play_node(index)
+		return
+	current_index = index
+	state.current_node_id = node.id
+	if old_node == null or old_node.commands != node.commands:
+		for entry in node.commands:
+			var cname: String = entry.get("name", "")
+			if VNEngineStoryWarp.STATE_COMMANDS.has(cname) and not entry.get("after_line", false):
+				bus.apply(cname, VNEngineLocale.args(entry), ctx)
+		if bus.has_pending_block():
+			await bus.blocked_finished
+	current_choices = _visible_choices(node)
+	current_text = VNEngineTextMarkup.interpolate(VNEngineLocale.text(node.line_id, node.text), state.flags)
+	if old_node != null and not state.history.is_empty() and state.history.back().get("node_id", "") == old_node.id:
+		state.history[state.history.size() - 1] = _history_entry(node)
+	line_seen_before = true
+	dialog_started.emit(node)
+	if not current_choices.is_empty():
+		is_restoring = true
+		choices_requested.emit(current_choices)
+		is_restoring = false
+
+func _step_back_to(node: VNEngineStoryNode) -> void:
+	var on_page: int = VNEngineLiveEdit.last_kept(state.nvl_page, state.nvl_page.size(), node, script_res, state.flags)
+	if on_page != -1:
+		state.nvl_page.resize(on_page)
+	var in_log: int = VNEngineLiveEdit.last_kept(state.history, state.history.size() - 1, node, script_res, state.flags)
+	if in_log != -1:
+		state.history.resize(in_log + 1)
+		history_stack.drop_after(state.history.size())
 
 func reach_flow_box(box_id: String) -> void:
 	var save_data: VNEngineSaveData = VNEngineMain.save_data()

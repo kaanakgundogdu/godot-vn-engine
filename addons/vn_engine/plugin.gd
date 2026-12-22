@@ -11,6 +11,7 @@ var _export_plugin: EditorExportPlugin
 var _main_screen: Control
 var _highlighter: VNEngineScenarioHighlighter
 var _cast_inspector: VNEngineCastInspector
+var _open_line: VNEngineOpenLineDebugger
 
 
 func _enter_tree() -> void:
@@ -25,6 +26,8 @@ func _enter_tree() -> void:
 	_color_scenarios.call_deferred()
 	_cast_inspector = VNEngineCastInspector.new()
 	add_inspector_plugin(_cast_inspector)
+	_open_line = VNEngineOpenLineDebugger.new()
+	add_debugger_plugin(_open_line)
 	_main_screen = MainScreenScene.instantiate()
 	EditorInterface.get_editor_main_screen().add_child(_main_screen)
 	_make_visible(false)
@@ -42,6 +45,8 @@ func _exit_tree() -> void:
 	_highlighter = null
 	remove_inspector_plugin(_cast_inspector)
 	_cast_inspector = null
+	remove_debugger_plugin(_open_line)
+	_open_line = null
 
 
 func _input(event: InputEvent) -> void:

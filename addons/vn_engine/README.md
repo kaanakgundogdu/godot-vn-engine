@@ -172,6 +172,12 @@ From Here (turn on Advanced Settings to see it). In a game run from the
 editor, F4 opens a Variables panel where you change flags while you play, to
 try the other side of an `@if`.
 
+While a game runs from the editor, save the scenario file that is playing and
+the game shows the same line from the new text, without a restart. Flags and
+the scene stay as they are. A file with an error is not reloaded, the game
+shows the error in a corner. Press F6 in the game to open the playing line in
+the script editor.
+
 See [Config files](#config-files) for what each file does.
 
 

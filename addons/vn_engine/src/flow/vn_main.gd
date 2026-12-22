@@ -291,6 +291,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F6:
+		var stage: VNEngineStageScreen = screen_stack.current_screen() as VNEngineStageScreen
+		if stage != null and stage.live_edit != null:
+			stage.live_edit.open_current_line()
+			get_viewport().set_input_as_handled()
+		return
+
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F4:
 		if variables_panel != null:
 			variables_panel.visible = not variables_panel.visible

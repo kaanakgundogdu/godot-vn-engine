@@ -32,6 +32,11 @@ func forward() -> Dictionary:
 	_cursor += 1
 	return _entries[_cursor]
 
+func drop_after(history_len: int) -> void:
+	while _cursor > 0 and int(_entries[_cursor].get("history_len", 0)) > history_len:
+		_cursor -= 1
+	_entries.resize(_cursor + 1)
+
 func clear() -> void:
 	_entries.clear()
 	_cursor = -1
