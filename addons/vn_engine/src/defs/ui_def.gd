@@ -52,7 +52,7 @@ extends Resource
 ## Text color for lines the player has read before.
 @export var seen_text_color: Color = Color(0.72, 0.78, 0.88)
 ## If true, choices picked in any earlier playthrough are dimmed.
-@export var mark_chosen_choices: bool = true
+@export var mark_chosen_choices: bool = false
 
 @export_group("Autosave")
 ## If true, the game saves to an auto slot right before each choice.

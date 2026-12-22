@@ -11,8 +11,10 @@ const PICK_GLOW_COLOR: Color = Color(1.3, 1.3, 1.3)
 const OTHERS_FADE_TIME: float = 0.15
 const CHOSEN_DIM: Color = Color(0.65, 0.65, 0.65)
 const HINT_SCALE: float = 0.72
-const NVL_LIT: Color = Color(1.35, 1.35, 1.35)
-const NVL_DISABLED_ALPHA: float = 0.45
+const NVL_LOCKED_ALPHA: float = 0.45
+const NVL_LOCKED_SELECTED_ALPHA: float = 0.7
+const BOX_LOCKED_ALPHA: float = 0.6
+const ACCEPT_DELAY_MSEC: int = 300
 const NVL_ROW_PAD: float = 4.0
 const NVL_DIAL_SIZE: Vector2 = Vector2(64, 64)
 const NVL_LINE_SEPARATION: int = 6
@@ -31,6 +33,8 @@ var _enter_tween: Tween
 var _pick_tween: Tween
 var _is_locked: bool = false
 var _build_id: int = 0
+var _selected: Button = null
+var _accept_from: int = 0
 var _nvl_box: VBoxContainer = null
 var _nvl_texts: Dictionary = {}
 var _choice_labels: Array[RichTextLabel] = []
@@ -63,6 +67,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	_keep_selection()
 	if _choice_timer == null or _choice_timer.is_stopped():
 		return
 	_timer_dial.set_time(_choice_timer.time_left, _choice_timer.wait_time)
@@ -89,6 +94,117 @@ func _notification(what: int) -> void:
 			label.text = VNEngineTextEffects.prepare(text) + hint
 	_applied_text_key = ""
 	_on_settings_changed()
+
+
+func _keep_selection() -> void:
+	if _choice_buttons.is_empty() or _is_locked:
+		return
+	var focused: Control = get_viewport().gui_get_focus_owner()
+	var on_list: bool = focused is Button and _choice_buttons.values().has(focused)
+	if _is_covered():
+		if on_list:
+			focused.release_focus()
+		return
+	var dialog: VNEngineDialogUI = _dialog()
+	if dialog != null and dialog.is_typing():
+		_accept_from = Time.get_ticks_msec() + ACCEPT_DELAY_MSEC
+	if focused != null and not on_list:
+		_selected = null
+	elif focused == null and is_instance_valid(_selected) and _selected.is_visible_in_tree():
+		_select_quietly(_selected)
+
+
+func _input(event: InputEvent) -> void:
+	var down: bool = event.is_action_pressed(&"ui_down")
+	if not down and not event.is_action_pressed(&"ui_up"):
+		return
+	if _choice_buttons.is_empty() or _is_locked or _is_covered():
+		return
+	var focused: Control = get_viewport().gui_get_focus_owner()
+	var dialog: VNEngineDialogUI = _dialog()
+	var on_quick_menu: bool = focused != null and dialog != null and dialog.in_game_buttons != null and dialog.in_game_buttons.is_ancestor_of(focused)
+	var rows: Array = _choice_buttons.values()
+	var target: Button = rows.front() if down else rows.back()
+	if (focused != null and not on_quick_menu) or not target.is_visible_in_tree():
+		return
+	target.grab_focus()
+	get_viewport().set_input_as_handled()
+
+
+func _is_covered() -> bool:
+	return not VNEngineMain.instance().overlay_stack.is_empty() or VNEngineMain.input_locked() or (runner != null and runner.is_input_locked)
+
+
+func _dialog() -> VNEngineDialogUI:
+	return runner.ctx.dialog_ui if runner != null and runner.ctx != null else null
+
+
+func _select_quietly(btn: Button) -> void:
+	var speech: VNEngineSpeech = VNEngineMain.speech()
+	if speech != null:
+		speech.mute_focus = true
+	btn.grab_focus()
+	if speech != null:
+		speech.mute_focus = false
+
+
+func _watch_selection(choice: VNEngineChoiceOption, btn: Button) -> void:
+	btn.focus_mode = Control.FOCUS_ALL
+	btn.mouse_entered.connect(_on_choice_mouse_entered.bind(btn))
+	btn.mouse_exited.connect(_on_choice_mouse_exited.bind(btn))
+	btn.focus_entered.connect(_on_choice_focused.bind(choice, btn))
+	btn.focus_exited.connect(_refresh_row.bind(choice, btn))
+	btn.gui_input.connect(_on_choice_input.bind(btn))
+
+
+func _on_choice_mouse_entered(btn: Button) -> void:
+	if not _is_locked and not btn.has_focus():
+		_select_quietly(btn)
+
+
+func _on_choice_mouse_exited(btn: Button) -> void:
+	if not _is_locked and btn.has_focus():
+		_selected = null
+		btn.release_focus()
+
+
+func _on_choice_focused(choice: VNEngineChoiceOption, btn: Button) -> void:
+	_selected = btn
+	_refresh_row(choice, btn)
+
+
+func _on_choice_input(event: InputEvent, btn: Button) -> void:
+	if event.is_action_pressed(&"ui_accept") and (_is_covered() or Time.get_ticks_msec() < _accept_from):
+		btn.accept_event()
+
+
+func _link_neighbors() -> void:
+	var rows: Array = _choice_buttons.values()
+	for i in rows.size():
+		var btn: Button = rows[i]
+		btn.focus_neighbor_top = btn.get_path_to(rows[i - 1])
+		btn.focus_neighbor_bottom = btn.get_path_to(rows[(i + 1) % rows.size()])
+		btn.focus_neighbor_left = ^"."
+		btn.focus_neighbor_right = ^"."
+
+
+func _refresh_row(choice: VNEngineChoiceOption, btn: Button) -> void:
+	var label := btn.get_child(0) as RichTextLabel
+	var selected: bool = btn.has_focus()
+	label.modulate = CHOSEN_DIM if not selected and _dims_chosen(choice) else Color.WHITE
+	label.remove_theme_color_override("default_color")
+	var contrast: bool = VNEngineHighContrast.on()
+	var color: Color = VNEngineHighContrast.TEXT if contrast else label.get_theme_color(&"default_color")
+	if not btn.flat:
+		if btn.disabled and not contrast:
+			color.a *= BOX_LOCKED_ALPHA
+		label.add_theme_color_override("default_color", color)
+		return
+	if selected:
+		color = VNEngineHighContrast.SELECTED if contrast else btn.get_theme_color(&"font_pressed_color", &"VNChoiceButton")
+	if btn.disabled:
+		color.a *= NVL_LOCKED_SELECTED_ALPHA if selected else NVL_LOCKED_ALPHA
+	label.add_theme_color_override("default_color", color)
 
 
 func _text_key() -> String:
@@ -144,8 +260,6 @@ func _on_choices_requested(choices: Array[VNEngineChoiceOption]) -> void:
 	_applied_text_key = _text_key()
 	var build_id: int = _build_id
 	var ui_def: VNEngineUiDef = VNEngineMain.game().get_ui()
-	var chapter_id: String = runner.script_res.chapter_id if runner != null and runner.script_res != null else ""
-	var save_data: VNEngineSaveData = VNEngineMain.save_data()
 
 	var vars: Dictionary = {}
 	if runner and runner.state:
@@ -164,11 +278,12 @@ func _on_choices_requested(choices: Array[VNEngineChoiceOption]) -> void:
 	for choice in choices:
 		if nvl_page != null:
 			var nvl_text: String = VNEngineTextMarkup.strip(VNEngineTextMarkup.interpolate(choice.shown_text(), vars))
-			var nvl_btn: Button = _make_nvl_button(choice, nvl_text, vars, ui_def, chapter_id, save_data, created_labels)
+			var nvl_btn: Button = _make_nvl_button(choice, nvl_text, vars, ui_def, created_labels)
 			_nvl_box = nvl_page.choice_container()
 			_nvl_box.add_child(nvl_btn)
 			_nvl_texts[choice] = nvl_text
 			_choice_buttons[choice] = nvl_btn
+			_refresh_row(choice, nvl_btn)
 			continue
 		var btn := Button.new()
 		btn.theme_type_variation = &"VNChoiceButton"
@@ -189,10 +304,6 @@ func _on_choices_requested(choices: Array[VNEngineChoiceOption]) -> void:
 		VNEngineSettings.apply_story_text(label, VNEngineStoryFonts.base_size(self))
 		VNEngineTextEffects.install(label, false)
 		label.text = VNEngineTextEffects.prepare(VNEngineTextMarkup.strip(VNEngineTextMarkup.interpolate(choice.shown_text(), vars)))
-		if _dims_chosen(ui_def, save_data, chapter_id, choice):
-			label.modulate = CHOSEN_DIM
-		if VNEngineHighContrast.on():
-			label.add_theme_color_override("default_color", VNEngineHighContrast.TEXT)
 		label.custom_minimum_size.x = content_width
 		label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
 		btn.add_child(label)
@@ -210,7 +321,11 @@ func _on_choices_requested(choices: Array[VNEngineChoiceOption]) -> void:
 		if VNEngineHighContrast.on():
 			_apply_contrast_styles(btn)
 		_choice_buttons[choice] = btn
+		_watch_selection(choice, btn)
+		_refresh_row(choice, btn)
 
+	_link_neighbors()
+	_accept_from = Time.get_ticks_msec() + ACCEPT_DELAY_MSEC
 	_speak_choices(choices, vars)
 
 	if not choice_timer_data.is_empty() and not choices.is_empty():
@@ -283,26 +398,26 @@ func _speak_choices(choices: Array[VNEngineChoiceOption], vars: Dictionary) -> v
 		speech.speak(text)
 
 
-func _dims_chosen(ui_def: VNEngineUiDef, save_data: VNEngineSaveData, chapter_id: String, choice: VNEngineChoiceOption) -> bool:
-	if VNEngineHighContrast.on() or not ui_def.mark_chosen_choices or save_data == null or choice.line_id == "":
+func _dims_chosen(choice: VNEngineChoiceOption) -> bool:
+	var save_data: VNEngineSaveData = VNEngineMain.save_data()
+	if VNEngineHighContrast.on() or not VNEngineMain.game().get_ui().mark_chosen_choices or save_data == null or choice.line_id == "" or runner == null or runner.script_res == null:
 		return false
-	return save_data.is_choice_chosen(chapter_id, choice.line_id)
+	return save_data.is_choice_chosen(runner.script_res.chapter_id, choice.line_id)
 
 
 func _refresh_contrast() -> void:
 	var contrast: bool = VNEngineHighContrast.on()
-	for btn: Button in _choice_buttons.values():
-		if not is_instance_valid(btn) or btn.flat:
+	for choice: VNEngineChoiceOption in _choice_buttons:
+		var btn: Button = _choice_buttons[choice]
+		if not is_instance_valid(btn):
+			continue
+		_refresh_row(choice, btn)
+		if btn.flat:
 			continue
 		for style_name in CONTRAST_STYLES:
 			btn.remove_theme_stylebox_override(style_name)
 		if contrast:
 			_apply_contrast_styles(btn)
-		for label in btn.find_children("*", "RichTextLabel", false, false):
-			if contrast:
-				label.add_theme_color_override("default_color", VNEngineHighContrast.TEXT)
-			else:
-				label.remove_theme_color_override("default_color")
 
 
 func _apply_contrast_styles(btn: Button) -> void:
@@ -314,11 +429,10 @@ func _apply_contrast_styles(btn: Button) -> void:
 		btn.add_theme_stylebox_override(style_name, lit)
 
 
-func _make_nvl_button(choice: VNEngineChoiceOption, text: String, vars: Dictionary, ui_def: VNEngineUiDef, chapter_id: String, save_data: VNEngineSaveData, labels: Array[RichTextLabel]) -> Button:
+func _make_nvl_button(choice: VNEngineChoiceOption, text: String, vars: Dictionary, ui_def: VNEngineUiDef, labels: Array[RichTextLabel]) -> Button:
 	var btn := Button.new()
 	btn.theme_type_variation = &"VNNvlChoiceButton"
 	btn.flat = true
-	btn.focus_mode = Control.FOCUS_ALL
 	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btn.custom_minimum_size.y = 24.0
 
@@ -333,8 +447,6 @@ func _make_nvl_button(choice: VNEngineChoiceOption, text: String, vars: Dictiona
 	VNEngineSettings.apply_story_text(label, VNEngineStoryFonts.base_size(self))
 	VNEngineTextEffects.install(label, false)
 	label.text = "> " + VNEngineTextEffects.prepare(text)
-	if _dims_chosen(ui_def, save_data, chapter_id, choice):
-		label.modulate = CHOSEN_DIM
 	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	btn.add_child(label)
 	labels.append(label)
@@ -345,14 +457,9 @@ func _make_nvl_button(choice: VNEngineChoiceOption, text: String, vars: Dictiona
 		label.text += _hint_line(choice, vars, label).replace("\n", "\n  ")
 	if ui_def.ui_animations:
 		btn.modulate.a = 0.0
-	_refresh_nvl_button(btn)
 
 	btn.pressed.connect(_on_button_pressed.bind(choice))
-	var refresh: Callable = _refresh_nvl_button.bind(btn)
-	btn.mouse_entered.connect(refresh)
-	btn.mouse_exited.connect(refresh)
-	btn.focus_entered.connect(refresh)
-	btn.focus_exited.connect(refresh)
+	_watch_selection(choice, btn)
 	return btn
 
 
@@ -365,23 +472,13 @@ func _hint_line(choice: VNEngineChoiceOption, vars: Dictionary, label: RichTextL
 [font_size=%d][color=#%s]%s[/color][/font_size]" % [size, get_theme_color(&"hint_color", &"VNChoiceText").to_html(), text]
 
 
-func _refresh_nvl_button(btn: Button) -> void:
-	var alpha: float = btn.modulate.a
-	if btn.disabled:
-		btn.modulate = Color(1.0, 1.0, 1.0, minf(alpha, NVL_DISABLED_ALPHA))
-		return
-	var tint: Color = NVL_LIT if (btn.is_hovered() or btn.has_focus()) else Color.WHITE
-	btn.modulate = Color(tint.r, tint.g, tint.b, alpha)
-
-
 func _play_nvl_enter_animation(time_scale: float) -> void:
 	if _choice_buttons.is_empty():
 		return
 	var index: int = 0
 	_enter_tween = create_tween().set_parallel(true)
 	for btn: Button in _choice_buttons.values():
-		var target_alpha: float = NVL_DISABLED_ALPHA if btn.disabled else 1.0
-		_enter_tween.tween_property(btn, "modulate:a", target_alpha, ENTER_TIME * time_scale).set_delay(index * ENTER_STAGGER * time_scale)
+		_enter_tween.tween_property(btn, "modulate:a", 1.0, ENTER_TIME * time_scale).set_delay(index * ENTER_STAGGER * time_scale)
 		index += 1
 
 
@@ -477,6 +574,7 @@ func _on_line_revealed() -> void:
 func _clear_buttons() -> void:
 	_choice_timer_waiting = false
 	_is_locked = false
+	_selected = null
 	_choice_buttons.clear()
 	_choice_labels.clear()
 	if _enter_tween != null and _enter_tween.is_valid():

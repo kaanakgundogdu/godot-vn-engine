@@ -2,6 +2,7 @@ class_name VNEngineHighContrast
 extends RefCounted
 
 const TEXT := Color(1.0, 1.0, 1.0, 1.0)
+const SELECTED := Color(1.0, 0.85, 0.2, 1.0)
 const BACK := Color(0.0, 0.0, 0.0, 1.0)
 const BORDER := Color(1.0, 1.0, 1.0, 0.9)
 const BORDER_WIDTH := 3

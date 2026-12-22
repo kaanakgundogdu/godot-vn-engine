@@ -8,6 +8,8 @@ const PROJECT_SETTING := "audio/general/text_to_speech"
 static var _bbcode: RegEx = RegEx.create_from_string("\\[(?!lb\\]|rb\\])[^\\]]*\\]")
 static var _spaces: RegEx = RegEx.create_from_string("\\s+")
 
+var mute_focus: bool = false
+
 var _voice: String = ""
 var _voice_language: String = ""
 
@@ -87,7 +89,7 @@ func _voice_id() -> String:
 
 
 func _on_focus_changed(control: Control) -> void:
-	if control == null or not enabled():
+	if control == null or mute_focus or not enabled():
 		return
 	var text: String = describe(control)
 	if text != "":
