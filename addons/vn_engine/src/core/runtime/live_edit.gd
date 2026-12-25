@@ -114,17 +114,39 @@ func _process(delta: float) -> void:
 		_reload(file)
 
 
+const ERROR_COLOR := Color(1.0, 0.45, 0.45)
+const WARNING_COLOR := Color(1.0, 0.85, 0.35)
+const MAX_WARNINGS := 3
+
+
 func _reload(file: String) -> void:
 	var fresh: VNEngineStoryScript = VNEngineScenarioParser.parse_file(file, runner.flag_list)
 	for diag in fresh.diagnostics:
 		if diag.severity == VNEngineParseDiagnostic.Severity.ERROR:
-			show_notice("%s line %d: %s\nNot reloaded, fix it and save again." % [file.get_file(), diag.line, diag.message], 6.0)
+			show_notice("%s line %d: %s\nNot reloaded, fix it and save again." % [file.get_file(), diag.line, diag.message], 6.0, ERROR_COLOR)
 			return
 	if fresh.nodes.is_empty():
-		show_notice("%s is empty, not reloaded." % file.get_file(), 4.0)
+		show_notice("%s is empty, not reloaded." % file.get_file(), 4.0, ERROR_COLOR)
 		return
 	runner.hot_reload(fresh)
-	show_notice("Reloaded %s" % file.get_file(), 1.5)
+	var warnings: PackedStringArray = warning_lines(file)
+	if warnings.is_empty():
+		show_notice("Reloaded %s" % file.get_file(), 1.5)
+	else:
+		show_notice("Reloaded %s with warnings:\n%s" % [file.get_file(), "\n".join(warnings)], 6.0, WARNING_COLOR)
+
+
+static func warning_lines(file: String) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var issues: Array[Dictionary] = VNEngineScenarioCheck.check_file(file, VNEngineProjectIndex.for_file(file))
+	for issue in issues:
+		if issue["severity"] != "warning":
+			continue
+		if out.size() == MAX_WARNINGS:
+			out.append("...and more, see the script editor.")
+			break
+		out.append("line %d: %s" % [issue["line"], issue["message"]])
+	return out
 
 
 func open_current_line() -> void:
@@ -139,10 +161,11 @@ func open_current_line() -> void:
 	show_notice("Opened %s line %d in the editor" % [file.get_file(), line], 1.5)
 
 
-func show_notice(text: String, seconds: float) -> void:
+func show_notice(text: String, seconds: float, color: Color = Color.WHITE) -> void:
 	if _notice == null:
 		return
 	_notice_label.text = text
+	_notice_label.add_theme_color_override("font_color", color)
 	_notice.modulate.a = 1.0
 	_notice.visible = true
 	if _notice_tween != null:

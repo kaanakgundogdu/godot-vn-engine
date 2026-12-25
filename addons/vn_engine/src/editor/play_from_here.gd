@@ -67,6 +67,10 @@ static func play_scene(root: String) -> String:
 	return ""
 
 
+static func current_file() -> String:
+	return _open_file(EditorInterface.get_script_editor())
+
+
 static func _open_file(script_editor: ScriptEditor) -> String:
 	for list in script_editor.find_children("*", "ItemList", true, false):
 		var selected: PackedInt32Array = (list as ItemList).get_selected_items()

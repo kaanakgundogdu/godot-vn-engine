@@ -12,6 +12,7 @@ var _main_screen: Control
 var _highlighter: VNEngineScenarioHighlighter
 var _cast_inspector: VNEngineCastInspector
 var _open_line: VNEngineOpenLineDebugger
+var _assist_timer: Timer
 
 
 func _enter_tree() -> void:
@@ -24,6 +25,11 @@ func _enter_tree() -> void:
 	EditorInterface.get_script_editor().register_syntax_highlighter(_highlighter)
 	get_tree().node_added.connect(_on_node_added)
 	_color_scenarios.call_deferred()
+	_assist_timer = Timer.new()
+	_assist_timer.wait_time = 0.3
+	_assist_timer.timeout.connect(_attach_assist)
+	add_child(_assist_timer)
+	_assist_timer.start()
 	_cast_inspector = VNEngineCastInspector.new()
 	add_inspector_plugin(_cast_inspector)
 	_open_line = VNEngineOpenLineDebugger.new()
@@ -41,6 +47,11 @@ func _exit_tree() -> void:
 	_main_screen.queue_free()
 	_main_screen = null
 	get_tree().node_added.disconnect(_on_node_added)
+	_assist_timer.queue_free()
+	for editor in EditorInterface.get_script_editor().get_open_script_editors():
+		var code := editor.get_base_editor() as CodeEdit
+		if code != null and VNEngineScenarioAssist.find_on(code) != null:
+			VNEngineScenarioAssist.find_on(code).free()
 	EditorInterface.get_script_editor().unregister_syntax_highlighter(_highlighter)
 	_highlighter = null
 	remove_inspector_plugin(_cast_inspector)
@@ -99,6 +110,21 @@ func _color_scenarios() -> void:
 		var edit := editor.get_base_editor() as TextEdit
 		if edit != null and edit.syntax_highlighter != null and edit.syntax_highlighter.get_class() == "EditorPlainTextSyntaxHighlighter" and VNEngineScenarioHighlighter.looks_like_scenario(edit):
 			edit.syntax_highlighter = VNEngineScenarioHighlighter.new()
+
+
+func _attach_assist() -> void:
+	var script_editor: ScriptEditor = EditorInterface.get_script_editor()
+	if not script_editor.is_visible_in_tree() or script_editor.get_current_editor() == null:
+		return
+	var code := script_editor.get_current_editor().get_base_editor() as CodeEdit
+	if code == null or VNEngineScenarioAssist.find_on(code) != null:
+		return
+	var file: String = VNEnginePlayFromHere.current_file()
+	if file.get_extension() != "txt" or VNEngineProjectIndex.game_root_of(file) == "" or not FileAccess.file_exists(file):
+		return
+	if FileAccess.get_file_as_string(file).replace("\r", "").get_slice("\n", 0) != code.get_line(0):
+		return
+	VNEngineScenarioAssist.attach(code, file)
 
 
 func _update_translations() -> void:

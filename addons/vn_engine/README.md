@@ -181,6 +181,12 @@ the scene stay as they are. A file with an error is not reloaded, the game
 shows the error in a corner. Press F6 in the game to open the playing line in
 the script editor.
 
+In the script editor, a scenario file suggests commands, characters and their
+expressions, backgrounds, music, nodes, chapters and flags while you type
+(Ctrl+Space opens the list too). Lines with a problem get a red or yellow mark
+a moment after you stop typing, like a missing background, a character that is
+not in the cast or a look with no image. Hover the line to read why.
+
 See [Config files](#config-files) for what each file does.
 
 
