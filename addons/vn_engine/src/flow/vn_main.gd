@@ -1,23 +1,53 @@
+# Entry point
+# Pressing Play opens play_game.tscn, and this script is on its root node,
+# you need to give content root(@export_dir var content_root: String = "")
+# If you want to add you can put vn_main.tscn in your scene
+# or call VNEngineMain.new(), give content root, and add child of the obj
+
+# VNEngineMain
+# ├─ ScreenLayer      (0)    empty at start, screens go here (title, game)
+# ├─ OverlayLayer     (100)  empty at start, panels go here (settings, save/load, menu)
+# ├─ TransitionLayer  (200)  transition effects, like fade to black
+# ├─ SystemLayer      (300)  full screen cards (chapter title, date, movie), "saved" message
+# └─ Systems                 not visible
+#    ├─ Game                 game flow (vn_game.gd)
+#    ├─ PersistentAudio      music and sounds
+#    ├─ Saves                save and load
+#    └─ Speech               reads the text out loud
+#
+# Bigger number = drawn on top
+
 @icon("res://addons/vn_engine/src/icons/vn_engine_main.png")
 class_name VNEngineMain
 extends Node
 
+signal new_game_started
+signal chapter_started(chapter_id: String)
 signal chapter_finished(chapter_id: String)
 signal ending_reached(ending_id: String)
 signal returned_to_title
 signal quit_requested
 
+# Scenes needed in the engine
 const DEV_OVERLAY_SCENE := "res://addons/vn_engine/src/ui/scenes/dev_overlay.tscn"
-const VARIABLES_PANEL_SCENE: PackedScene = preload("res://addons/vn_engine/src/ui/scenes/variables_panel.tscn")
-const TRANSITION_SHADER: Shader = preload("res://addons/vn_engine/src/shaders/transition.gdshader")
-const CARD_OVERLAY_SCENE: PackedScene = preload("res://addons/vn_engine/src/ui/scenes/card_overlay.tscn")
-const AUDIO_SYSTEM_SCENE: PackedScene = preload("res://addons/vn_engine/src/systems/scenes/audio_system.tscn")
-const TRANSITION_PLAYER_SCRIPT: GDScript = preload("res://addons/vn_engine/src/flow/transition_player.gd")
+const VARIABLES_PANEL_SCENE: PackedScene = preload(
+	"res://addons/vn_engine/src/ui/scenes/variables_panel.tscn"
+)
+const CARD_OVERLAY_SCENE: PackedScene = preload(
+	"res://addons/vn_engine/src/ui/scenes/card_overlay.tscn"
+)
+const AUDIO_SYSTEM_SCENE: PackedScene = preload(
+	"res://addons/vn_engine/src/systems/scenes/audio_system.tscn"
+)
+
+# scripts for vn engine core
 const SAVE_SYSTEM_SCRIPT: GDScript = preload("res://addons/vn_engine/src/systems/save_system.gd")
 const SPEECH_SCRIPT: GDScript = preload("res://addons/vn_engine/src/systems/speech.gd")
 const GAME_SCRIPT: GDScript = preload("res://addons/vn_engine/src/flow/vn_game.gd")
 const SAVE_TOAST_SCRIPT: GDScript = preload("res://addons/vn_engine/src/ui/save_toast.gd")
 
+## Mandatory. Your game folder, like "res://my_game/".
+## If it is empty or has no config/game.tres inside, the engine gives an error and does not start.
 @export_dir var content_root: String = ""
 @export var save_folder: String = "user://vn_engine/{game_id}/saves/"
 @export var settings_file: String = "user://vn_engine/{game_id}/settings.json"
@@ -36,6 +66,10 @@ const SAVE_TOAST_SCRIPT: GDScript = preload("res://addons/vn_engine/src/ui/save_
 ## restores the old values when it leaves the tree. Turn off if your
 ## project sets its own stretch settings.
 @export var manage_window_scaling: bool = true
+## Moves the whole VN above or below your own UI. The engine draws on
+## CanvasLayers from this number up to this number + 300. Set it before the
+## node enters the tree.
+@export var base_layer: int = 0
 
 var screen_stack: VNEngineScreenStack
 var overlay_stack: VNEngineOverlayStack
@@ -53,16 +87,14 @@ var variables_panel: VNEngineVariablesPanel = null
 @onready var _saves: VNEngineSaveSystem = $Systems/Saves
 @onready var _speech: VNEngineSpeech = $Systems/Speech
 
-
 const DEFAULT_THEME_PATH := "res://addons/vn_engine/src/themes/vn_default.tres"
-
 
 static var _current: VNEngineMain = null
 
 var _is_duplicate: bool = false
 var _save_data: VNEngineSaveData
 var _settings: VNEngineSettings
-var _saved_scaling: Dictionary = {}
+var _saved_scaling: Dictionary = { }
 var _engine_theme: Theme = null
 
 
@@ -81,27 +113,12 @@ func _enter_tree() -> void:
 
 
 func _build_tree() -> void:
-	_add_layer("ScreenLayer", 0)
-	_add_layer("OverlayLayer", 100)
-	var transition_layer_node: CanvasLayer = _add_layer("TransitionLayer", 200)
-	var material := ShaderMaterial.new()
-	material.shader = TRANSITION_SHADER
-	material.set_shader_parameter("kind", 0)
-	material.set_shader_parameter("progress", 0.0)
-	material.set_shader_parameter("color", Color(0, 0, 0, 1))
-	var transition_overlay := ColorRect.new()
-	transition_overlay.name = "TransitionOverlay"
-	transition_overlay.set_script(TRANSITION_PLAYER_SCRIPT)
-	transition_overlay.material = material
-	transition_overlay.anchor_right = 1.0
-	transition_overlay.anchor_bottom = 1.0
-	transition_overlay.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	transition_overlay.grow_vertical = Control.GROW_DIRECTION_BOTH
-	transition_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	transition_overlay.color = Color(0, 0, 0, 0)
-	transition_layer_node.add_child(transition_overlay)
+	_add_layer("ScreenLayer", base_layer)
+	_add_layer("OverlayLayer", base_layer + 100)
+	var transition_layer_node: CanvasLayer = _add_layer("TransitionLayer", base_layer + 200)
+	transition_layer_node.add_child(VNEngineTransitionPlayer.new())
 	transition_layer_node.add_child(VNEngineScreenFader.new())
-	var system_layer_node: CanvasLayer = _add_layer("SystemLayer", 300)
+	var system_layer_node: CanvasLayer = _add_layer("SystemLayer", base_layer + 300)
 	var card_overlay: Node = CARD_OVERLAY_SCENE.instantiate()
 	card_overlay.name = "CardOverlay"
 	system_layer_node.add_child(card_overlay)
@@ -204,7 +221,7 @@ func _restore_window_scaling() -> void:
 	window.content_scale_mode = _saved_scaling["mode"]
 	window.content_scale_aspect = _saved_scaling["aspect"]
 	window.min_size = _saved_scaling["min_size"]
-	_saved_scaling = {}
+	_saved_scaling = { }
 
 
 func _notification(what: int) -> void:
@@ -223,10 +240,15 @@ func _ready() -> void:
 	if _is_duplicate:
 		return
 	if content_root == "":
-		push_error("VNEngineMain: content_root is empty. Set it in the Inspector to your game folder (e.g. res://my_game/).")
+		push_error(
+			"VNEngineMain: content_root is empty. Set it in the Inspector to your game folder (e.g. res://my_game/)."
+		)
 		return
 	if not ResourceLoader.exists(VNEnginePaths.manifest()):
-		push_error("VNEngineMain: no game manifest found at '%s'. Check content_root in the Inspector." % VNEnginePaths.manifest())
+		push_error(
+			"VNEngineMain: no game manifest found at '%s'. Check content_root in the Inspector."
+			% VNEnginePaths.manifest()
+		)
 		return
 	if OS.is_debug_build() and ResourceLoader.exists(DEV_OVERLAY_SCENE):
 		var dev_overlay_scene: PackedScene = load(DEV_OVERLAY_SCENE)
@@ -239,6 +261,8 @@ func _ready() -> void:
 		system_layer.add_child(variables_panel)
 	_game.start_engine()
 	_game.return_to_title_on_finish = return_to_title_on_finish
+	_game.new_game_started.connect(new_game_started.emit)
+	_game.chapter_started.connect(chapter_started.emit)
 	_game.chapter_finished.connect(chapter_finished.emit)
 	_game.ending_reached.connect(ending_reached.emit)
 	_game.returned_to_title.connect(returned_to_title.emit)
@@ -254,7 +278,12 @@ func _ready() -> void:
 	_theme_subtree(self)
 	get_tree().node_added.connect(_on_node_added)
 	screen_stack = VNEngineScreenStack.new(screen_layer, screen_fader, ui.screens, _engine_theme)
-	overlay_stack = VNEngineOverlayStack.new(overlay_layer, screen_stack, ui.overlays, _engine_theme)
+	overlay_stack = VNEngineOverlayStack.new(
+		overlay_layer,
+		screen_stack,
+		ui.overlays,
+		_engine_theme,
+	)
 	screen_stack.before_swap = overlay_stack.close_all
 
 	var warp: Dictionary = VNEngineStoryWarp.take_request()

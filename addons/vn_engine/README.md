@@ -127,6 +127,9 @@ as they are:
   sends a signal, and you decide what happens next.
 - `design_resolution`: the resolution the UI is made for. Default: 1920x1080.
 - `manage_window_scaling`: scales the window to `design_resolution` while the VN runs. On by default.
+- `base_layer`: moves the whole VN above or below your own UI. Default: 0.
+  The engine uses CanvasLayer numbers from `base_layer` to `base_layer + 300`.
+  Set it higher than your own UI's layer to draw the VN on top.
 
 `{game_id}` is the `game_id` in your `game.tres`. So every game gets its
 own saves and settings, and the engine never writes over your own save
@@ -261,7 +264,14 @@ When no VN is running, they return `null`.
 `VNEngineMain` sends these signals, so you can connect them in the
 editor (Node dock) or from code:
 
-- `chapter_finished(chapter_id)`: a chapter is over.
+- `new_game_started`: the player started a new game from the first chapter.
+  Starting one chosen chapter (`start_chapter` or `play_chapter("id")`)
+  doesn't send it.
+- `chapter_started(chapter_id)`: a chapter starts from its beginning, just
+  before its first line. Loading a save doesn't send it.
+- `chapter_finished(chapter_id)`: a chapter is over. `@goto_chapter` doesn't
+  send it, because the story goes on in another chapter. You get
+  `chapter_started` for the new one.
 - `ending_reached(ending_id)`: the player reached an ending.
 - `returned_to_title`: the player went back to the title screen.
 - `quit_requested`: the player pressed "Quit".

@@ -1,10 +1,18 @@
 extends Node
 class_name VNEngineGame
 
-enum AppState { BOOT, TITLE, CHAPTER, ENDING, CREDITS }
+enum AppState {
+	BOOT,
+	TITLE,
+	CHAPTER,
+	ENDING,
+	CREDITS,
+}
 
 signal returned_to_title
 signal quit_requested
+signal new_game_started
+signal chapter_started(chapter_id: String)
 signal chapter_finished(chapter_id: String)
 signal ending_reached(ending_id: String)
 
@@ -14,9 +22,9 @@ var _state: AppState = AppState.BOOT
 
 var _shared_asset_resolver: VNEngineAssetResolver
 
-var _diagnostics_reported: Dictionary = {}
+var _diagnostics_reported: Dictionary = { }
 
-var _diagnostics_logged: Dictionary = {}
+var _diagnostics_logged: Dictionary = { }
 
 var _ending_player: VNEngineEndingPlayer
 
@@ -24,7 +32,7 @@ var _chapter_cache: VNEngineChapterPreloader = null
 
 var pending_load_slot: int = -1
 
-var pending_flow_snapshot: Dictionary = {}
+var pending_flow_snapshot: Dictionary = { }
 
 var return_to_title_on_finish: bool = true
 
@@ -126,7 +134,7 @@ func start_new_game(chapter_id: String = "") -> void:
 	if not _has_main():
 		return
 	pending_load_slot = -1
-	pending_flow_snapshot = {}
+	pending_flow_snapshot = { }
 	if manifest == null:
 		show_error("start_new_game", "Game manifest not loaded (missing game.tres)")
 		return
@@ -135,6 +143,8 @@ func start_new_game(chapter_id: String = "") -> void:
 		show_error("start_new_game", "Manifest has no first_chapter configured")
 		return
 	goto_chapter(target)
+	if chapter_id == "" and manifest.find_chapter(target) != null:
+		new_game_started.emit()
 
 
 func start_warp(file: String, line: int) -> bool:
@@ -171,7 +181,7 @@ func load_slot(slot_id: int) -> void:
 	if not _has_main():
 		return
 	pending_load_slot = slot_id
-	pending_flow_snapshot = {}
+	pending_flow_snapshot = { }
 	_set_state(AppState.CHAPTER)
 	_resume_stage_via_loading(_slot_chapter(slot_id))
 
@@ -194,18 +204,21 @@ func start_from_flow(box_id: String) -> void:
 	if stage != null and VNEngineMain.settings().autosave:
 		await get_tree().process_frame
 		await get_tree().process_frame
-		VNEngineMain.saves().save_game(stage.story_runner.state, VNEngineMain.save_data().next_autosave_slot())
+		VNEngineMain.saves().save_game(
+			stage.story_runner.state,
+			VNEngineMain.save_data().next_autosave_slot(),
+		)
 
 	root.screen_stack.clear_stack()
 	pending_load_slot = -1
-	pending_flow_snapshot = {}
+	pending_flow_snapshot = { }
 
 	if box_id.begins_with("chapter:"):
 		var chapter: VNEngineChapterDef = manifest.find_chapter(box_id.trim_prefix("chapter:"))
 		if chapter == null:
 			show_error("start_from_flow", "Chapter not found: '%s'" % box_id)
 			return
-		_enter_chapter_via_loading(chapter, snapshot, _chapter_transition(chapter, {}))
+		_enter_chapter_via_loading(chapter, snapshot, _chapter_transition(chapter, { }))
 		_set_state(AppState.CHAPTER)
 		return
 
@@ -221,17 +234,24 @@ func _resume_stage_via_loading(chapter: VNEngineChapterDef) -> void:
 
 	if chapter != null:
 		_chapter_cache = VNEngineChapterPreloader.new()
-		_chapter_cache.build_plan(chapter.script_path, _shared_asset_resolver, get_flag_list(), chapter)
+		_chapter_cache.build_plan(
+			chapter.script_path,
+			_shared_asset_resolver,
+			get_flag_list(),
+			chapter,
+		)
 		_chapter_cache.request_all()
 
-	if ui.loading_mode == "never" or stage_path == "" or not root.screen_stack.has_screen(&"loading"):
-		root.screen_stack.replace_screen(&"stage", {})
+	if ui.loading_mode == "never" or stage_path == "" or not root.screen_stack.has_screen(
+			&"loading"
+		):
+		root.screen_stack.replace_screen(&"stage", { })
 		return
 
 	var loading_params: Dictionary = {
 		"paths": PackedStringArray([stage_path]),
 		"next_screen": &"stage",
-		"next_params": {},
+		"next_params": { },
 		"mode": ui.loading_mode,
 	}
 	if _chapter_cache != null:
@@ -247,7 +267,7 @@ func _resume_stage_via_loading(chapter: VNEngineChapterDef) -> void:
 func _slot_chapter(slot_id: int) -> VNEngineChapterDef:
 	if manifest == null:
 		return null
-	var meta: Dictionary = VNEngineMain.saves().read_slot(slot_id).get("meta", {})
+	var meta: Dictionary = VNEngineMain.saves().read_slot(slot_id).get("meta", { })
 	var chapter_id: String = String(meta.get("chapter_id", ""))
 	if chapter_id == "":
 		return null
@@ -255,7 +275,7 @@ func _slot_chapter(slot_id: int) -> VNEngineChapterDef:
 	return manifest.find_chapter(chapter_id)
 
 
-func goto_chapter(chapter_id: String, transition: Dictionary = {}) -> void:
+func goto_chapter(chapter_id: String, transition: Dictionary = { }) -> void:
 	if not _has_main():
 		return
 	if manifest == null:
@@ -267,27 +287,32 @@ func goto_chapter(chapter_id: String, transition: Dictionary = {}) -> void:
 		show_error("goto_chapter", "Chapter not found: '%s'" % chapter_id)
 		return
 
-	var resume_state: Dictionary = {}
+	var resume_state: Dictionary = { }
 	var stage: VNEngineStageScreen = _current_stage_screen()
 	if stage != null:
 		resume_state = stage.story_runner.state.to_dict(true)
-		resume_state["characters"] = {}
+		resume_state["characters"] = { }
 		resume_state["bg"] = ""
 		resume_state["cg"] = ""
 
 	pending_load_slot = -1
-	pending_flow_snapshot = {}
-	call_deferred("_enter_chapter_via_loading", chapter, resume_state, _chapter_transition(chapter, transition))
+	pending_flow_snapshot = { }
+	call_deferred(
+		"_enter_chapter_via_loading",
+		chapter,
+		resume_state,
+		_chapter_transition(chapter, transition),
+	)
 	_set_state(AppState.CHAPTER)
 
 
-func return_to_title(transition: Dictionary = {}) -> void:
+func return_to_title(transition: Dictionary = { }) -> void:
 	if not _has_main():
 		return
 	VNEngineMain.save_data().flush()
 	var root: VNEngineMain = _vn_main()
 	root.screen_stack.clear_stack()
-	root.screen_stack.replace_screen(&"title", {}, transition)
+	root.screen_stack.replace_screen(&"title", { }, transition)
 	_set_state(AppState.TITLE)
 	returned_to_title.emit()
 
@@ -299,8 +324,16 @@ func quit_game() -> void:
 		quit_requested.emit()
 
 
-func on_story_ended(reason: int, ending_id: String, state: VNEngineStoryState, transition: Dictionary = {}) -> void:
-	if reason == VNEngineStoryRunner.EndReason.EXPLICIT_END or reason == VNEngineStoryRunner.EndReason.SCRIPT_EXHAUSTED:
+func on_story_ended(
+	reason: int,
+	ending_id: String,
+	state: VNEngineStoryState,
+	transition: Dictionary = { },
+) -> void:
+	if (
+		reason == VNEngineStoryRunner.EndReason.EXPLICIT_END
+		or reason == VNEngineStoryRunner.EndReason.SCRIPT_EXHAUSTED
+	):
 		chapter_finished.emit(state.chapter_id)
 	match reason:
 		VNEngineStoryRunner.EndReason.EXPLICIT_END:
@@ -329,7 +362,11 @@ func finish_chapter(state: VNEngineStoryState) -> void:
 
 	var chapter: VNEngineChapterDef = manifest.find_chapter(state.chapter_id)
 	if chapter == null:
-		VNEngineLog.warn("Game", "finish_chapter(): current chapter not found: '%s', falling back to default_ending" % state.chapter_id)
+		VNEngineLog.warn(
+			"Game",
+			"finish_chapter(): current chapter not found: '%s', falling back to default_ending"
+			% state.chapter_id,
+		)
 		trigger_ending(manifest.default_ending)
 		return
 
@@ -347,7 +384,7 @@ func finish_chapter(state: VNEngineStoryState) -> void:
 	trigger_ending(manifest.default_ending)
 
 
-func trigger_ending(ending_id: String, transition: Dictionary = {}) -> void:
+func trigger_ending(ending_id: String, transition: Dictionary = { }) -> void:
 	if not _has_main():
 		return
 	if ending_id == "":
@@ -408,7 +445,7 @@ func play_credits(_variant: String = "") -> void:
 	if not _has_main():
 		return
 	var root: VNEngineMain = _vn_main()
-	root.screen_stack.replace_screen(&"credits", {"variant": _variant})
+	root.screen_stack.replace_screen(&"credits", { "variant": _variant })
 	_set_state(AppState.CREDITS)
 
 
@@ -416,7 +453,7 @@ func seed_flags(state: VNEngineStoryState) -> void:
 	if manifest == null or manifest.flags == null:
 		return
 	var seed: Dictionary = manifest.flags.default_vars()
-	var globals: Dictionary = VNEngineMain.save_data().global_data.get("flags", {})
+	var globals: Dictionary = VNEngineMain.save_data().global_data.get("flags", { })
 	for key in globals.keys():
 		seed[key] = globals[key]
 	for key in seed.keys():
@@ -446,11 +483,18 @@ func show_error(source: String, message: String) -> void:
 		push_error("Game: %s: %s" % [source, message])
 		return_to_title()
 		return
-	var diagnostic: VNEngineParseDiagnostic = VNEngineParseDiagnostic.new(VNEngineParseDiagnostic.ERROR, 0, message)
-	root.screen_stack.push_screen(&"diagnostics", {"source": source, "diagnostics": [diagnostic], "exit_to_title": true})
+	var diagnostic: VNEngineParseDiagnostic = VNEngineParseDiagnostic.new(
+		VNEngineParseDiagnostic.ERROR,
+		0,
+		message,
+	)
+	root.screen_stack.push_screen(
+		&"diagnostics",
+		{ "source": source, "diagnostics": [diagnostic], "exit_to_title": true },
+	)
 
 
-func open_overlay(id: StringName, params: Dictionary = {}) -> Control:
+func open_overlay(id: StringName, params: Dictionary = { }) -> Control:
 	if not _has_main():
 		return null
 	var root: VNEngineMain = _vn_main()
@@ -475,7 +519,10 @@ func _load_manifest() -> void:
 	var manifest_res: Resource = load(manifest_path)
 	manifest = manifest_res as VNEngineGameManifest
 	if manifest == null:
-		VNEngineLog.warn("Game", "Manifest failed to load or is not a GameManifest: '%s'" % manifest_path)
+		VNEngineLog.warn(
+			"Game",
+			"Manifest failed to load or is not a GameManifest: '%s'" % manifest_path,
+		)
 		return
 
 	_state = AppState.BOOT if manifest.has_boot_sequence() else AppState.TITLE
@@ -485,7 +532,10 @@ func _load_manifest() -> void:
 			continue
 		var expected_id: String = chapter.script_path.get_base_dir().get_file()
 		if chapter.id != expected_id:
-			VNEngineLog.warn("Game", "Chapter id '%s' does not match its folder name '%s'" % [chapter.id, expected_id])
+			VNEngineLog.warn(
+				"Game",
+				"Chapter id '%s' does not match its folder name '%s'" % [chapter.id, expected_id],
+			)
 
 
 func _first_matching_ending(state: VNEngineStoryState) -> VNEngineEndingDef:
@@ -501,18 +551,26 @@ func _first_matching_ending(state: VNEngineStoryState) -> VNEngineEndingDef:
 	return null
 
 
-func _enter_chapter_immediate(chapter: VNEngineChapterDef, resume_state: Dictionary, transition: Dictionary) -> void:
+func _enter_chapter_immediate(
+	chapter: VNEngineChapterDef,
+	resume_state: Dictionary,
+	transition: Dictionary,
+) -> void:
 	var root: VNEngineMain = _vn_main()
-	root.screen_stack.replace_screen(&"stage", {
-		"story_file": chapter.script_path,
-		"resume_state": resume_state,
-		"chapter_id": chapter.id,
-		"chapter_bgm": chapter.bgm,
-	}, transition)
+	root.screen_stack.replace_screen(
+		&"stage",
+		{
+			"story_file": chapter.script_path,
+			"resume_state": resume_state,
+			"chapter_id": chapter.id,
+			"chapter_bgm": chapter.bgm,
+		},
+		transition,
+	)
 
 
 func _chapter_transition(chapter: VNEngineChapterDef, explicit: Dictionary) -> Dictionary:
-	var result: Dictionary = {}
+	var result: Dictionary = { }
 	if chapter.enter_transition != "default":
 		result["kind"] = chapter.enter_transition
 	if chapter.enter_transition_time >= 0.0:
@@ -521,7 +579,11 @@ func _chapter_transition(chapter: VNEngineChapterDef, explicit: Dictionary) -> D
 	return result
 
 
-func _enter_chapter_via_loading(chapter: VNEngineChapterDef, resume_state: Dictionary, transition: Dictionary = {}) -> void:
+func _enter_chapter_via_loading(
+	chapter: VNEngineChapterDef,
+	resume_state: Dictionary,
+	transition: Dictionary = { },
+) -> void:
 	var ui: VNEngineUiDef = get_ui()
 
 	_chapter_cache = VNEngineChapterPreloader.new()
@@ -561,7 +623,10 @@ func _enter_chapter_via_loading(chapter: VNEngineChapterDef, resume_state: Dicti
 		loading_params["title"] = _chapter_title(chapter)
 		loading_params["subtitle"] = chapter.shown_subtitle()
 	if chapter.intro_background != "":
-		loading_params["background_path"] = _shared_asset_resolver.resolve("background", chapter.intro_background)
+		loading_params["background_path"] = _shared_asset_resolver.resolve(
+			"background",
+			chapter.intro_background,
+		)
 
 	root.screen_stack.replace_screen(&"loading", loading_params, transition)
 
@@ -577,7 +642,10 @@ func _set_state(new_state: AppState) -> void:
 func _has_main() -> bool:
 	if _vn_main() != null:
 		return true
-	VNEngineLog.error("Game", "vn_main.tscn is not running. Change to it or add it to the scene tree first.")
+	VNEngineLog.error(
+		"Game",
+		"vn_main.tscn is not running. Change to it or add it to the scene tree first.",
+	)
 	return false
 
 

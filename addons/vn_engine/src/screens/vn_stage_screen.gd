@@ -9,6 +9,10 @@ var live_edit: VNEngineLiveEdit = null
 
 
 func _ready() -> void:
+	var ui_layer: CanvasLayer = get_node_or_null("CanvasLayer") as CanvasLayer
+	if ui_layer != null:
+		ui_layer.layer += VNEngineMain.instance().base_layer
+
 	VNEngineMain.instance().persistent_audio.attach_runner(story_runner)
 
 	in_game_buttons.quick_save_requested.connect(_on_quick_save_requested)
@@ -81,6 +85,7 @@ func enter(params: Dictionary) -> void:
 		game.seed_flags(story_runner.state)
 		if chapter_id_param != "":
 			story_runner.reach_flow_box("chapter:" + chapter_id_param)
+			game.chapter_started.emit(chapter_id_param)
 		story_runner.start_story(file)
 		_autosave_on_chapter_enter(chapter_id_param)
 

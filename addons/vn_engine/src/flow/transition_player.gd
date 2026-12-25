@@ -1,6 +1,8 @@
 class_name VNEngineTransitionPlayer
 extends ColorRect
 
+const TRANSITION_SHADER: Shader = preload("res://addons/vn_engine/src/shaders/transition.gdshader")
+
 signal transition_started
 signal transition_finished
 
@@ -24,10 +26,17 @@ const DEFAULT_COLOR_BY_KIND: Dictionary = {
 var _tween: Tween
 
 
-func _ready() -> void:
+func _init() -> void:
+	name = "TransitionOverlay"
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	color = Color(0.0, 0.0, 0.0, 0.0)
+	var shader_material := ShaderMaterial.new()
+	shader_material.shader = TRANSITION_SHADER
+	shader_material.set_shader_parameter("kind", Kind.FADE)
+	shader_material.set_shader_parameter("progress", 0.0)
+	shader_material.set_shader_parameter("color", Color.BLACK)
+	material = shader_material
 
 
 func play(kind: StringName, params: Dictionary = {}) -> void:

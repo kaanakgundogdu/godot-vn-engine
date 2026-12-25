@@ -155,7 +155,7 @@ func show_notice(text: String, seconds: float) -> void:
 
 func _build_notice() -> void:
 	var layer: CanvasLayer = CanvasLayer.new()
-	layer.layer = 120
+	layer.layer = VNEngineMain.instance().base_layer + 120
 	add_child(layer)
 	_notice = PanelContainer.new()
 	var box: StyleBoxFlat = StyleBoxFlat.new()
