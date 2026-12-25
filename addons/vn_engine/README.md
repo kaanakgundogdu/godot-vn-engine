@@ -185,7 +185,14 @@ In the script editor, a scenario file suggests commands, characters and their
 expressions, backgrounds, music, nodes, chapters and flags while you type
 (Ctrl+Space opens the list too). Lines with a problem get a red or yellow mark
 a moment after you stop typing, like a missing background, a character that is
-not in the cast or a look with no image. Hover the line to read why.
+not in the cast or a look with no image. Hover the line to read why. Hover a
+command name to see how it is written and an example.
+
+The **Linter** page of the VN Engine tab lists these problems for every
+scenario file of the game; double click one to open the file at that line.
+**Whole project** adds the Asset Linter's other checks (unused files, names,
+translations). The **Commands** page is a reference of every command, choice
+word and text tag, with an example you can copy.
 
 See [Config files](#config-files) for what each file does.
 

@@ -1,0 +1,52 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/vn_engine/src/editor/linter_page.gd" id="1_page"]
+
+[node name="Linter" type="VBoxContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+script = ExtResource("1_page")
+
+[node name="Header" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Games" type="OptionButton" parent="Header"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+
+[node name="Check" type="Button" parent="Header"]
+layout_mode = 2
+tooltip_text = "Checks every scenario file of this game again."
+text = "Check again"
+
+[node name="Project" type="Button" parent="Header"]
+layout_mode = 2
+tooltip_text = "Also runs the Asset Linter for checks that are not about one line: unused files, file names, translations and gaps in the sprites. It writes its report to vn_engine_reports/ too."
+text = "Whole project"
+
+[node name="Errors" type="CheckBox" parent="Header"]
+layout_mode = 2
+button_pressed = true
+text = "Errors"
+
+[node name="Warnings" type="CheckBox" parent="Header"]
+layout_mode = 2
+button_pressed = true
+text = "Warnings"
+
+[node name="Summary" type="Label" parent="."]
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Tree" type="Tree" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+columns = 3
+column_titles_visible = true
+hide_root = true
+select_mode = 1

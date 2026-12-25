@@ -1,0 +1,56 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/vn_engine/src/editor/commands_page.gd" id="1_page"]
+
+[node name="Commands" type="VBoxContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+script = ExtResource("1_page")
+
+[node name="Filter" type="LineEdit" parent="."]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+placeholder_text = "Filter commands"
+clear_button_enabled = true
+
+[node name="Body" type="HSplitContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="List" type="Tree" parent="Body"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+hide_root = true
+
+[node name="Detail" type="VBoxContainer" parent="Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Text" type="RichTextLabel" parent="Body/Detail"]
+layout_mode = 2
+size_flags_vertical = 3
+focus_mode = 2
+bbcode_enabled = true
+context_menu_enabled = true
+selection_enabled = true
+
+[node name="Buttons" type="HBoxContainer" parent="Body/Detail"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Copy" type="Button" parent="Body/Detail/Buttons"]
+layout_mode = 2
+text = "Copy example"
+
+[node name="Copied" type="Label" parent="Body/Detail/Buttons"]
+layout_mode = 2
+
+[node name="CopiedTimer" type="Timer" parent="."]
+wait_time = 1.5
+one_shot = true

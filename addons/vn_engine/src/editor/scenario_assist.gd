@@ -109,14 +109,34 @@ func _clear_marks() -> void:
 	_marked.clear()
 
 
-func _tooltip(_word: String) -> String:
+func _tooltip(word: String) -> String:
 	var pos: Vector2i = edit.get_line_column_at_pos(Vector2i(edit.get_local_mouse_position()), false)
 	if pos.y < 0:
 		return ""
 	var lines: PackedStringArray = []
 	for issue in issues_on(pos.y):
 		lines.append("%s: %s" % ["Error" if issue["severity"] == "error" else "Warning", issue["message"]])
+	var hint: String = hint_for(edit.get_line(pos.y), word)
+	if hint != "":
+		if not lines.is_empty():
+			lines.append("")
+		lines.append(hint)
 	return "\n".join(lines)
+
+
+static func hint_for(line: String, word: String) -> String:
+	var stripped: String = line.strip_edges()
+	word = word.trim_prefix("@")
+	if stripped.begins_with("@"):
+		var name: String = stripped.substr(1).get_slice(" ", 0)
+		if word == name:
+			var doc: Dictionary = VNEngineCommandDocs.get_doc(name)
+			if not doc.is_empty():
+				return "%s\n\n%s\n\nExample: %s" % [doc["syntax"], doc["summary"], doc["example"]]
+	elif stripped.begins_with("-") and stripped.contains("->") and VNEngineCommandDocs.CHOICE_WORDS.has(word):
+		if stripped.substr(stripped.find("->")).contains(" " + word):
+			return "%s: %s" % [word, VNEngineCommandDocs.CHOICE_WORDS[word]]
+	return ""
 
 
 func _on_text_changed() -> void:
